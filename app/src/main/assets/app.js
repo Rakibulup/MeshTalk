@@ -31,6 +31,7 @@
       forget: 'পেয়ারিং ও চ্যাট মুছুন', confirmForget: 'এই ফোনের পেয়ারিং ও চ্যাট মুছে যাবে।',
       reply: 'রিপ্লাই', copy: 'কপি', edit: 'এডিট', delMe: 'আমার থেকে মুছুন', delAll: 'সবার থেকে মুছুন', deleted: 'মেসেজটি মুছে ফেলা হয়েছে', edited: 'এডিট করা',
       editing: 'মেসেজ এডিট করছেন', you: 'আপনি', copied: 'কপি হয়েছে',
+      contacts: 'সেভ করা কন্টাক্ট', profilePhoto: 'প্রোফাইল ছবি', choosePhoto: 'নতুন ছবি বাছুন', removePhoto: 'ছবি সরিয়ে দিন', toBottom: 'নিচে যান',
       photo: 'ছবি', photoFail: 'ছবিটি পাঠানো যায়নি।', download: 'ফোনে সেভ করুন', saved2: 'গ্যালারিতে সেভ হয়েছে', voice: 'ভয়েস মেসেজ', recording: 'রেকর্ড হচ্ছে', isTyping: 'লিখছেন...', isRecording: 'ভয়েস রেকর্ড করছেন...', voiceFail: 'ভয়েস রেকর্ড করা যায়নি।',
       connectFailed: 'সংযোগ হয়নি।', noApp: 'এই পেজ শুধু Android অ্যাপের ভেতরে কাজ করে।',
       permission: 'অনুমতি দেওয়া হয়নি। ফোনের Settings থেকে অ্যাপের অনুমতি চালু করুন।',
@@ -70,6 +71,7 @@
       forget: 'Delete pairing and chat', confirmForget: 'This pairing and chat will be deleted.',
       reply: 'Reply', copy: 'Copy', edit: 'Edit', delMe: 'Delete for me', delAll: 'Delete for everyone', deleted: 'This message was deleted', edited: 'edited',
       editing: 'Editing message', you: 'You', copied: 'Copied',
+      contacts: 'Saved contacts', profilePhoto: 'Profile photo', choosePhoto: 'Choose a new photo', removePhoto: 'Remove photo', toBottom: 'Go to bottom',
       photo: 'Photo', photoFail: 'Could not send the photo.', download: 'Save to phone', saved2: 'Saved to gallery', voice: 'Voice message', recording: 'Recording', isTyping: 'typing...', isRecording: 'recording voice...', voiceFail: 'Could not record voice.',
       connectFailed: 'Connection failed.', noApp: 'This page only works inside the Android app.',
       permission: 'Permission denied. Enable it in the phone Settings.',
@@ -100,7 +102,9 @@
     relay: 'M5 19h.01M12 5h.01M19 19h.01M12 12h.01M12 12V6M12 12l-6 6M12 12l6 6', globe: 'M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
     moon: 'M20 14A8 8 0 1110 4a7 7 0 0010 10z', bell: 'M6 16V10a6 6 0 0112 0v6l2 2H4zM10 21h4', share: 'M12 15V4M8 8l4-4 4 4M5 12v8h14v-8',
     image: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9h.01',
-    lock: 'M6 11h12v9H6zM8 11V8a4 4 0 018 0v3', info: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v5M12 8h.01', right: 'M9 5l7 7-7 7'
+    lock: 'M6 11h12v9H6zM8 11V8a4 4 0 018 0v3',
+    check: 'M5 13l4 4L19 7', checks: 'M2 13l4 4L16 7M11 16l1 1L22 7', clock: 'M12 4a8 8 0 100 16 8 8 0 000-16zM12 8v4l3 2',
+    down: 'M6 9l6 6 6-6', plus: 'M12 5v14M5 12h14', camera: 'M4 8h3l2-3h6l2 3h3v11H4zM12 10a3.5 3.5 0 100 7 3.5 3.5 0 000-7z', info: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v5M12 8h.01', right: 'M9 5l7 7-7 7'
   };
 
   function load(key, fallback) {
@@ -174,8 +178,14 @@
     return svg;
   }
   function firstChar(name) { return Array.from ? Array.from(name)[0].toUpperCase() : name.charAt(0); }
-  function avatar(name, online) {
-    var a = el('div', 'avatar', firstChar(name || '?'));
+  function avatar(name, online, photo) {
+    var a = el('div', 'avatar', photo ? undefined : firstChar(name || '?'));
+    if (photo) {
+      var img = el('img');
+      img.alt = '';
+      img.src = 'data:image/jpeg;base64,' + photo;
+      a.appendChild(img);
+    }
     var hue = 0;
     for (var i = 0; i < name.length; i++) hue = (hue * 31 + name.charCodeAt(i)) % 360;
     a.style.background = 'linear-gradient(135deg,hsl(' + hue + ',62%,52%),hsl(' + (hue + 40) % 360 + ',62%,38%))';
@@ -217,9 +227,24 @@
       if (m.call.answered) return t(m.call.video ? 'video' : 'voiceCall') + ' · ' + duration(m.call.seconds);
       return t(m.mine ? 'noAnswer' : 'missed');
     }
-    if (m.image) return '📷 ' + t('photo');
-    if (m.audio) return '🎤 ' + t('voice') + ' · ' + duration(m.audio.seconds);
+    if (m.image) return t('photo');
+    if (m.audio) return t('voice') + ' · ' + duration(m.audio.seconds);
     return m.text;
+  }
+  // The same words with a small drawing in front, for lists and quotes.
+  function previewKind(m) {
+    return m.deleted ? '' : m.call ? (m.call.video ? 'video' : 'call') : m.image ? 'image' : m.audio ? 'voice' : '';
+  }
+  var KIND_ICONS = { image: 'image', voice: 'mic', call: 'phone', video: 'video' };
+  function snippet(cls, text, kind) {
+    var box = el('div', cls);
+    if (KIND_ICONS[kind]) {
+      var mark = icon(KIND_ICONS[kind]);
+      mark.setAttribute('class', 'ic mini');
+      box.appendChild(mark);
+    }
+    box.appendChild(document.createTextNode(text));
+    return box;
   }
 
   // ---- theme: Android tells us the system setting and colours its own bars to match ----
@@ -241,9 +266,9 @@
   }
   function closeSheet() { $('sheet').className = 'hidden'; $('sheet').textContent = ''; }
 
-  function row(title, sub, side, action, online) {
+  function row(title, sub, side, action, online, photo) {
     var card = el('div', 'item');
-    add(card, avatar(title, online), add(el('div', 'grow'), el('div', 'title', title), el('div', 'muted', sub)), side);
+    add(card, avatar(title, online, photo), add(el('div', 'grow'), el('div', 'title', title), typeof sub === 'string' ? el('div', 'muted', sub) : sub), side);
     if (action) card.onclick = action;
     return card;
   }
@@ -258,8 +283,8 @@
         var side = el('div', 'side');
         if (last) side.appendChild(el('div', 'muted', clockText(last.time)));
         if (c.unread) side.appendChild(el('span', 'badge', c.unread));
-        var item = row(chatName(c), last ? preview(last) : (endpointOf(k) ? t('online') : k), side,
-          function () { openChat(k); }, !!endpointOf(k));
+        var item = row(chatName(c), last ? snippet('muted', preview(last), previewKind(last)) : (endpointOf(k) ? t('online') : k), side,
+          function () { openChat(k); }, !!endpointOf(k), c.photo);
         if (c.unread) item.className += ' unread';
         box.appendChild(item);
       });
@@ -276,14 +301,33 @@
       var input = el('input');
       input.placeholder = 'MT-XXXXXX';
       input.className = 'idinput';
+      function start(other) {
+        chatFor({ id: other, name: chats[other] ? chats[other].name : other });
+        close();
+        openChat(other);
+      }
       add(panel, el('h2', '', t('newChat')), el('p', 'muted', t('newChatHelp')), input,
         button('btn wide', t('add'), function () {
           var other = input.value.trim().toUpperCase();
           if (!/^MT-[0-9A-F]{4,8}$/.test(other) || other === me.id) { toast(t('badId')); return; }
-          chatFor({ id: other, name: chats[other] ? chats[other].name : other });
-          close();
-          openChat(other);
+          start(other);
         }));
+      var ids = Object.keys(chats).sort(function (a, b) { return chatName(chats[a]).localeCompare(chatName(chats[b])); });
+      if (!ids.length) return;
+      var search = el('input', 'search');
+      search.placeholder = t('search');
+      var list = el('div', 'list contacts');
+      function fill() {
+        var filter = search.value.toLowerCase();
+        list.textContent = '';
+        ids.forEach(function (k) {
+          if ((chatName(chats[k]) + ' ' + k).toLowerCase().indexOf(filter) < 0) return;
+          list.appendChild(row(chatName(chats[k]), k, null, function () { start(k); }, !!endpointOf(k), chats[k].photo));
+        });
+      }
+      search.oninput = fill;
+      fill();
+      add(panel, el('h3', '', t('contacts')), ids.length > 5 ? search : null, list);
     });
   }
 
@@ -337,6 +381,68 @@
         toast(t('saved'));
         render();
       }));
+    });
+  }
+
+  // A small square picture, sent to contacts in one encrypted message.
+  function squarePhoto(file, done) {
+    var reader = new FileReader();
+    reader.onerror = function () { toast(t('photoFail')); };
+    reader.onload = function () {
+      var img = new Image();
+      img.onerror = reader.onerror;
+      img.onload = function () {
+        var size = 192, quality = 0.8, data, side = Math.min(img.width, img.height);
+        do {
+          var canvas = document.createElement('canvas');
+          canvas.width = canvas.height = size;
+          var paint = canvas.getContext('2d');
+          paint.fillStyle = '#fff';
+          paint.fillRect(0, 0, size, size);
+          paint.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+          data = canvas.toDataURL('image/jpeg', quality).split(',')[1];
+          if (quality > 0.5) quality -= 0.1; else size = Math.round(size * 0.8);
+        } while (data.length > 13000 && size > 64);
+        done(data);
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+  function setPhoto(data) {
+    me.photo = data;
+    me.photoAt = Date.now();
+    store('me', me);
+    Object.keys(chats).forEach(function (k) { if (chats[k].messages.length) window.Msg.sharePhoto(k); });
+    toast(t('saved'));
+    render();
+  }
+  function pickMyPhoto() {
+    if (!window.Android) { toast(t('noApp')); return; }
+    var old = $('mephoto');
+    if (old) old.parentNode.removeChild(old);
+    var input = el('input', 'hidden');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.id = 'mephoto';
+    input.onchange = function () {
+      var file = input.files && input.files[0];
+      input.parentNode.removeChild(input);
+      if (file) squarePhoto(file, setPhoto);
+    };
+    document.body.appendChild(input);
+    input.click();
+  }
+  function photoSheet() {
+    if (!me.photo) { pickMyPhoto(); return; }
+    sheet(function (panel, close) {
+      function item(iconName, label, cls, handler) {
+        var line = add(el('button', 'choice ' + cls), icon(iconName), el('span', '', label));
+        line.onclick = function () { close(); handler(); };
+        panel.appendChild(line);
+      }
+      item('image', t('choosePhoto'), '', pickMyPhoto);
+      item('trash', t('removePhoto'), 'danger', function () { setPhoto(''); });
     });
   }
 
@@ -405,15 +511,21 @@
           if (native('connect', key)) { p.state = 'connecting'; render(); }
         });
         b.disabled = p.state === 'connecting';
-        body.appendChild(row(p.name, p.state === 'connected' ? t('online') : p.state === 'relay' ? t('relayPeer') : p.id, b, null, p.state === 'connected'));
+        body.appendChild(row(p.name, p.state === 'connected' ? t('online') : p.state === 'relay' ? t('relayPeer') : p.id, b, null, p.state === 'connected', chats[p.id] && chats[p.id].photo));
       });
       add(page, header(el('h1', '', t('nearby'))), body);
     },
     settings: function (page) {
-      var big = avatar(me.name);
+      var big = avatar(me.name, false, me.photo);
       big.className += ' huge';
+      var cam = el('span', 'cam');
+      cam.appendChild(icon('camera'));
+      big.appendChild(cam);
+      big.onclick = photoSheet;
+      big.setAttribute('role', 'button');
+      big.setAttribute('aria-label', t('profilePhoto'));
       var profile = add(el('div', 'hero'), big, el('div', 'who', me.name), el('div', 'muted', me.id),
-        add(el('div', 'actions'), action('edit', t('yourName'), nameSheet), action('share', t('copyShare'), share)));
+        add(el('div', 'actions'), action('camera', t('profilePhoto'), photoSheet), action('edit', t('yourName'), nameSheet), action('share', t('copyShare'), share)));
       var sound = load('sound', true);
       add(page, header(el('h1', '', t('settings'))), add(el('div', 'body'), profile,
         group(t('secConnect'), [
@@ -431,7 +543,7 @@
         group(t('secData'), [
           window.WEB && setting('share', '#12b8a6', t('getApp'), 'MeshTalk.apk', chevron(), function () { location.href = 'MeshTalk.apk'; }),
           setting('user', '#64748b', t('id'), me.id, chevron(), share),
-          setting('lock', '#2ebd6b', t('about'), 'MeshTalk 0.10 · ' + t('encrypted')),
+          setting('lock', '#2ebd6b', t('about'), 'MeshTalk 0.11 · ' + t('encrypted')),
           setting('trash', '#e5484d', t('clear'), '', chevron(), function () {
             if (!window.confirm(t('confirmClear'))) return;
             chats = {};
@@ -450,8 +562,9 @@
   // ---- contact profile ----
   function renderProfile(view) {
     var id = profileId, chat = chats[id], online = !!endpointOf(id);
-    var big = avatar(chatName(chat), online);
+    var big = avatar(chatName(chat), online, chat.photo);
     big.className += ' huge';
+    if (chat.photo) big.onclick = function () { window.Chat.view('data:image/jpeg;base64,' + chat.photo); };
     var reach = online || window.Net.ready() || !!(window.Android && window.Android.reach);
     var audio = action('phone', t('call'), function () { window.Chat.call(id, false); });
     var video = action('video', t('video'), function () { window.Chat.call(id, true); });
@@ -545,6 +658,7 @@
     saveChats();
     window.Chat.reset();
     render();
+    if (chats[deviceId].messages.length) window.Msg.sharePhoto(deviceId);
     // connect to the phone quietly if it is nearby
     if (!endpoint && window.Android && window.Android.reach) window.Android.reach(deviceId, false, true);
   }
@@ -557,7 +671,8 @@
     if (call.state === 'idle') { screen.className = 'hidden'; return; }
     screen.className = call.state;
     var status = el('div', 'status', call.state === 'incoming' ? t('incoming') : call.state === 'outgoing' ? t('calling') : '0:00');
-    var face = add(el('div', 'face'), avatar(call.name || '?'));
+    var known = Object.keys(chats).filter(function (k) { return chats[k].photo && (chats[k].name === call.name || chatName(chats[k]) === call.name); })[0];
+    var face = add(el('div', 'face'), avatar(call.name || '?', false, known && chats[known].photo));
     var controls = el('div', 'controls');
     function control(iconName, label, cls, handler) {
       controls.appendChild(add(el('div', 'control'), iconButton('big ' + cls, iconName, label, handler), el('div', '', label)));
@@ -699,7 +814,7 @@
 
   window.App = {
     me: me, t: t, el: el, add: add, button: button, icon: icon, avatar: avatar, iconButton: iconButton, byId: $, toast: toast,
-    load: load, store: store, duration: duration, clockText: clockText, dateText: dateText, preview: preview, sheet: sheet, closeSheet: closeSheet,
+    load: load, store: store, duration: duration, clockText: clockText, dateText: dateText, preview: preview, previewKind: previewKind, snippet: snippet, sheet: sheet, closeSheet: closeSheet,
     native: native, endpointOf: endpointOf, chatFor: chatFor, chatName: chatName, logCall: logCall, render: refresh, saveChats: saveChats,
     chats: function () { return chats; },
     openId: function () { return profileId ? null : openId; },

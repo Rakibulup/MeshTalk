@@ -45,6 +45,18 @@ jobs:
             node -e 'console.log(JSON.parse(require("fs").readFileSync(0)).result.subdomain)')
           echo "SERVER_URL=https://meshtalk.$SUB.workers.dev" >> "$GITHUB_ENV"
 
+      # Anek Bangla (SIL Open Font License), packed by Fontsource
+      - name: Add the Bangla font
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          npm pack @fontsource-variable/anek-bangla@5
+          tar -xzf fontsource-variable-anek-bangla-*.tgz
+          assets="$GITHUB_WORKSPACE/app/src/main/assets"
+          cp package/files/anek-bangla-bengali-wght-normal.woff2 "$assets/anek-bengali.woff2"
+          cp package/files/anek-bangla-latin-wght-normal.woff2 "$assets/anek-latin.woff2"
+          cp package/LICENSE "$assets/anek-LICENSE.txt" || true
+
       - name: Write the server address into the app
         if: env.SERVER_URL != ''
         run: echo "window.MESHTALK_SERVER = '$SERVER_URL';" > app/src/main/assets/config.js

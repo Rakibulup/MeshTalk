@@ -10,10 +10,13 @@
   var replyTo = null, editing = null, emojiOpen = false, preset = null;
   var recording = null, player = null, playingId = null;
   var typers = {}, lastTyping = 0;
+  var stick = true, jump = false, seen = 0;   // stick: the newest message is in view
 
   function reset() {
     replyTo = editing = preset = null;
     emojiOpen = false;
+    stick = true;
+    jump = false;
     stopRecording(false);
     if (player) { player.pause(); player = null; playingId = null; }
   }
@@ -59,6 +62,8 @@
     box.textContent = '';
     if (state === 'voice') box.appendChild(App.icon('mic'));
     if (state) add(box, el('i'), el('i'), el('i'));
+    var list = box.parentNode;
+    if (state && list && stick) list.scrollTop = list.scrollHeight;
   }
 
   // ---- voice recording ----
@@ -204,6 +209,14 @@
       document.body.appendChild(screen);
     });
   }
+  function view(src) {
+    var screen = el('div', 'viewer'), img = el('img', 'avatarfull');
+    screen.id = 'viewer';
+    img.src = src;
+    add(screen, App.iconButton('round plain', 'close', 'Close', closeViewer), img);
+    closeViewer();
+    document.body.appendChild(screen);
+  }
   function closeViewer() {
     var open = App.byId('viewer');
     if (open) open.parentNode.removeChild(open);
@@ -246,14 +259,16 @@
       }
       if (!m.deleted && !m.call) {
         var bar = el('div', 'reactbar');
-        QUICK.concat(['➕']).forEach(function (emoji) {
-          bar.appendChild(App.button(m.reactions && m.reactions.me === emoji ? 'on' : '', emoji, function () {
-            if (emoji !== '➕') { close(); window.Msg.react(id, m, emoji); return; }
+        QUICK.concat(['+']).forEach(function (emoji) {
+          var choice = App.button(m.reactions && m.reactions.me === emoji ? 'on' : '', emoji, function () {
+            if (emoji !== '+') { close(); window.Msg.react(id, m, emoji); return; }
             var grid = el('div', 'emojis');
             EMOJI.forEach(function (e) { grid.appendChild(App.button('', e, function () { close(); window.Msg.react(id, m, e); })); });
             panel.textContent = '';
             panel.appendChild(grid);
-          }));
+          });
+          if (emoji === '+') { choice.textContent = ''; choice.appendChild(App.icon('plus')); choice.setAttribute('aria-label', 'Emoji'); }
+          bar.appendChild(choice);
         });
         panel.appendChild(bar);
       }
@@ -313,7 +328,10 @@
     var bubble = el('div', 'msg' + (m.call ? ' callmsg' : '') + (m.deleted ? ' gone' : ''));
     bubble.setAttribute('data-id', m.id);
     if (m.reply) {
-      var q = add(el('div', 'quote'), el('b', '', m.reply.fromMe ? t('you') : App.chatName(chat)), el('div', '', m.reply.text));
+      // older messages kept a pictograph in front of the quoted words
+      var quoted = String(m.reply.text).replace(/^(\uD83D\uDCF7|\uD83C\uDFA4) /, '');
+      var kind = m.reply.kind || (quoted === m.reply.text ? '' : m.reply.text.charCodeAt(1) === 0xDCF7 ? 'image' : 'voice');
+      var q = add(el('div', 'quote'), el('b', '', m.reply.fromMe ? t('you') : App.chatName(chat)), App.snippet('', quoted, kind));
       q.onclick = function () {
         var target = document.querySelector('[data-id="' + String(m.reply.id).replace(/[^\w~-]/g, '') + '"]');
         if (!target) return;
@@ -333,7 +351,7 @@
       // a loading photo grows the list: stay at the newest message
       picture.onload = function () {
         var list = picture.parentNode && picture.parentNode.parentNode && picture.parentNode.parentNode.parentNode;
-        if (list && list.scrollHeight - list.scrollTop - list.clientHeight < 400) list.scrollTop = list.scrollHeight;
+        if (list && stick) list.scrollTop = list.scrollHeight;
       };
       bubble.appendChild(picture);
     } else if (m.audio) {
@@ -346,11 +364,25 @@
       }
       add(bubble, add(el('div', 'voice'), App.iconButton('playbtn', playing ? 'pause' : 'play', playing ? 'Pause' : 'Play', function () { play(m.id); }),
         wave, el('span', '', App.duration(m.audio.seconds))));
+    } else if (m.call && !m.deleted) {
+      var mark = el('span', 'callmark' + (!m.call.answered && !m.mine ? ' missed' : ''));
+      mark.appendChild(App.icon(m.call.video ? 'video' : 'phone'));
+      add(bubble, add(el('div', 'voice'), mark, el('span', 'body-text', App.preview(m))));
     } else {
       bubble.appendChild(el('span', 'body-text', App.preview(m)));
     }
-    var meta = (m.edited && !m.deleted ? t('edited') + ' · ' : '') + App.clockText(m.time) + (m.mine && !m.call && !m.deleted ? ' · ' + t(m.status) : '');
-    bubble.appendChild(el('small', '', meta));
+    bubble.className += m.image ? ' hasphoto' : m.audio ? ' hasvoice' : '';
+    var meta = el('small', 'meta');
+    meta.appendChild(document.createTextNode((m.edited && !m.deleted ? t('edited') + ' · ' : '') + App.clockText(m.time)));
+    if (m.mine && !m.call && !m.deleted) {
+      var tick = el('span', 'tick ' + m.status);
+      tick.appendChild(App.icon(m.status === 'delivered' ? 'checks' : m.status === 'sent' ? 'check' : 'clock'));
+      tick.setAttribute('role', 'img');
+      tick.setAttribute('aria-label', t(m.status));
+      tick.title = t(m.status);
+      meta.appendChild(tick);
+    }
+    bubble.appendChild(meta);
     var r = m.reactions;
     if (r && (r.me || r.them)) {
       var chip = el('div', 'reaction', (r.them || '') + (r.me && r.me !== r.them ? r.me : '') + (r.me && r.me === r.them ? ' 2' : ''));
@@ -404,7 +436,7 @@
 
     if (replyTo || editing) {
       var target = editing || replyTo;
-      add(box, add(el('div', 'replybar'), add(el('div', 'grow'), el('b', '', editing ? t('editing') : t('reply')), el('div', 'muted', App.preview(target))),
+      add(box, add(el('div', 'replybar'), add(el('div', 'grow'), el('b', '', editing ? t('editing') : t('reply')), App.snippet('muted', App.preview(target), App.previewKind(target))),
         App.iconButton('round plain', 'close', t('reject'), back)));
     }
     var smile = App.iconButton('round plain smile' + (emojiOpen ? ' on' : ''), 'smile', 'Emoji', function () {
@@ -413,7 +445,9 @@
       App.render();
     });
     var attach = App.iconButton('round plain', 'image', t('photo'), function () { pickPhoto(id); });
-    add(box, add(el('div', 'composer'), smile, attach, input, send, mic));
+    // keep the keyboard open while tapping send
+    send.onmousedown = function (e) { e.preventDefault(); };
+    add(box, add(el('div', 'composer'), add(el('div', 'field'), smile, input, attach), send, mic));
     if (emojiOpen) {
       var grid = el('div', 'emojis panel-emojis');
       EMOJI.forEach(function (emoji) {
@@ -439,7 +473,7 @@
     var status = el('div', 'muted', normal);
     status.id = 'peerStatus';
     status.setAttribute('data-normal', normal);
-    var who = add(el('div', 'who-row'), App.avatar(App.chatName(chat), online), add(el('div', 'grow'), el('div', 'title', App.chatName(chat)), status));
+    var who = add(el('div', 'who-row'), App.avatar(App.chatName(chat), online, chat.photo), add(el('div', 'grow'), el('div', 'title', App.chatName(chat)), status));
     who.onclick = function () { App.showProfile(id); };
     var videoButton = App.iconButton('round', 'video', t('video'), function () { call(id, true); });
     var callButton = App.iconButton('round', 'phone', t('call'), function () { call(id, false); });
@@ -447,23 +481,43 @@
     var top = add(el('div', 'top'), App.iconButton('round plain', 'back', 'Back', window.handleBack), who, videoButton, callButton);
 
     var list = el('div', 'msgs');
-    var intro = App.avatar(App.chatName(chat));
+    var intro = App.avatar(App.chatName(chat), false, chat.photo);
     intro.className += ' huge';
     var about = add(el('div', 'intro'), intro, el('div', 'title', App.chatName(chat)), add(el('div', 'muted lockline'), App.icon('lock'), el('span', '', t('encrypted'))));
     about.onclick = who.onclick;
     list.appendChild(about);
-    var day = '';
+    var day = '', mine = null;
     chat.messages.forEach(function (m) {
       var date = App.dateText(m.time);
-      if (date !== day) { day = date; list.appendChild(el('div', 'day', date)); }
-      list.appendChild(bubbleFor(id, chat, m));
+      if (date !== day) { day = date; mine = null; list.appendChild(el('div', 'day', date)); }
+      var line = bubbleFor(id, chat, m);
+      if (mine !== m.mine) line.className += ' first';
+      mine = m.mine;
+      list.appendChild(line);
     });
     var dots = el('div', 'hidden');
     dots.id = 'typing';
     list.appendChild(dots);
 
+    var down = App.iconButton('todown hidden', 'down', t('toBottom'), function () {
+      if (list.scrollTo) list.scrollTo({ top: list.scrollHeight, behavior: 'smooth' });
+      else list.scrollTop = list.scrollHeight;
+    });
+    var badge = el('span', 'badge hidden');
+    down.appendChild(badge);
+    var incoming = chat.messages.filter(function (m) { return !m.mine; }).length;
+    function place() {
+      var away = list.scrollHeight - list.scrollTop - list.clientHeight;
+      stick = away < 60;
+      if (stick) seen = incoming;
+      down.className = away > 160 ? 'todown' : 'todown hidden';
+      badge.textContent = incoming - seen;
+      badge.className = incoming > seen ? 'badge' : 'badge hidden';
+    }
+    list.onscroll = place;
+
     var area = composer(id);
-    add(view, top, list, area);
+    add(view, top, add(el('div', 'chatbody'), list, down), area);
     var input = App.byId('input');
     if (input) {
       input.value = preset !== null ? preset : draft || '';
@@ -472,8 +526,17 @@
       if (focused) input.focus();
     }
     indicator();
-    list.scrollTop = oldScroll && oldScroll.cls === 'msgs' && !oldScroll.end ? oldScroll.top : list.scrollHeight;
+    var keep = !jump && oldScroll && oldScroll.cls === 'msgs' && !oldScroll.end;
+    jump = false;
+    list.scrollTop = keep ? oldScroll.top : list.scrollHeight;
+    place();
   }
 
-  window.Chat = { render: render, reset: reset, back: back, typing: typing, media: media, call: call };
+  // the keyboard opening makes the list shorter
+  window.addEventListener('resize', function () {
+    var list = document.querySelector('.msgs');
+    if (list && stick) list.scrollTop = list.scrollHeight;
+  });
+
+  window.Chat = { render: render, view: view, bottom: function () { jump = true; }, reset: reset, back: back, typing: typing, media: media, call: call };
 })();

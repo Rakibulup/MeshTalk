@@ -76,16 +76,37 @@
   }
 
   function quote(reply) {
-    return reply ? { id: reply.id, text: App.preview(reply).slice(0, 120), mine: reply.mine } : undefined;
+    return reply ? { id: reply.id, text: App.preview(reply).slice(0, 120), mine: reply.mine, kind: App.previewKind(reply) } : undefined;
+  }
+
+  // My picture goes to a contact when it changes, and again now and then in case it was missed.
+  function sharePhoto(to) {
+    var chat = App.chats()[to], at = App.me.photoAt;
+    if (!chat || !at) return;
+    var sent = chat.photoSent;
+    if (sent && sent.v === at && Date.now() - sent.at < 3 * 86400000) return;
+    chat.photoSent = { v: at, at: Date.now() };
+    App.saveChats();
+    outbox = outbox.filter(function (x) { return !(x.to === to && x.data && x.data.k === 'avatar'); });
+    control(to, { k: 'avatar', v: at, d: App.me.photo || '' });
+  }
+  function contactPhoto(from, data) {
+    var chat = App.chats()[from], v = Number(data.v) || 0;
+    if (!chat || v <= (chat.photoAt || 0) || typeof data.d !== 'string' || data.d.length > 20000 || !/^[A-Za-z0-9+\/=]*$/.test(data.d)) return;
+    chat.photoAt = v;
+    if (data.d) chat.photo = data.d; else delete chat.photo;
+    changed();
   }
   function push(chatId, message) {
     App.chats()[chatId].messages.push(message);
     sound('out');
+    window.Chat.bottom();   // always show what was just sent
     changed();
+    sharePhoto(chatId);
   }
   function mine(id, reply) {
     var message = { id: id, mine: true, time: Date.now(), status: 'sending', text: '' };
-    if (reply) message.reply = { id: reply.id, text: App.preview(reply).slice(0, 120), fromMe: reply.mine };
+    if (reply) message.reply = { id: reply.id, text: App.preview(reply).slice(0, 120), fromMe: reply.mine, kind: App.previewKind(reply) };
     return message;
   }
 
@@ -268,10 +289,12 @@
     var message = { id: data.id, mine: false, time: Date.now(), status: 'sent', text: '' };
     for (var key in extra) message[key] = extra[key];
     var r = data.reply;
-    if (r && typeof r.text === 'string') message.reply = { id: String(r.id), text: r.text.slice(0, 120), fromMe: !r.mine };
+    if (r && typeof r.text === 'string') message.reply = { id: String(r.id), text: r.text.slice(0, 120), fromMe: !r.mine,
+      kind: /^(image|voice|call|video)$/.test(r.kind) ? r.kind : '' };
     chat.messages.push(message);
     announce(from, chat, message);
     control(from, { k: 'receipt', id: data.id });
+    sharePhoto(from);
   }
   function ownedBy(from, id) { return typeof id === 'string' && id.indexOf(from + '-') === 0; }
 
@@ -302,6 +325,8 @@
       if (ownedBy(from, data.id)) return voicePiece(from, data);
     } else if (data.k === 'call') {
       window.Rtc.signal(from, data, age, 'net');
+    } else if (data.k === 'avatar') {
+      contactPhoto(from, data);
     } else if (data.k === 'typing') {
       window.Chat.typing(from, data.what);
     } else {
@@ -346,7 +371,7 @@
   }
 
   window.Msg = {
-    sendText: sendText, sendVoice: sendVoice, sendImage: sendImage, edit: edit, remove: remove, react: react,
+    sharePhoto: sharePhoto, sendText: sendText, sendVoice: sendVoice, sendImage: sendImage, edit: edit, remove: remove, react: react,
     incoming: incoming, fromMesh: fromMesh, flush: flush, stored: stored, status: status, clearChat: clearChat,
     netReset: function () { inflight = {}; },
     paired: function (id) { return !!Net.known(id); },
