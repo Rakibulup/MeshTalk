@@ -1,0 +1,56 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Push notifications are switched on by adding google-services.json (see README_BN.md).
+if (file('google-services.json').exists()) apply plugin: 'com.google.gms.google-services'
+
+android {
+    namespace 'com.meshtalk.app'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.meshtalk.app'
+        minSdk 21        // Android 5.0
+        targetSdk 36     // Android 16
+        versionCode((System.getenv('VERSION_CODE') ?: '11').toInteger())
+        versionName '0.10.0'
+    }
+
+    // The same signing key every time, so a new APK installs over the old one.
+    def keystore = System.getenv('KEYSTORE_FILE')
+    signingConfigs {
+        if (keystore) {
+            shared {
+                storeFile file(keystore)
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias 'meshtalk'
+                keyPassword System.getenv('KEYSTORE_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (keystore) signingConfig signingConfigs.shared
+        }
+    }
+
+    lint {
+        checkReleaseBuilds false
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+}
+
+dependencies {
+    // 19.3.0 keeps Android 5.0 support; newer versions need a higher minSdk
+    implementation 'com.google.android.gms:play-services-nearby:19.3.0'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    // 24.x keeps Android 5.0 support; newer versions need a higher minSdk
+    implementation 'com.google.firebase:firebase-messaging:24.1.2'
+}

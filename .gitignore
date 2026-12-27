@@ -1,0 +1,13 @@
+.gradle/
+build/
+app/build/
+local.properties
+app/google-services.json
+*-PRIVATE.txt
+*firebase-adminsdk*.json
+*.apk
+*.p12
+*.jks
+*.keystore
+node_modules/
+.wrangler/

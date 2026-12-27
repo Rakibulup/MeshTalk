@@ -1,0 +1,21 @@
+# Cloudflare Worker: the server and the web app together.
+name = "meshtalk"
+main = "server/worker.js"
+compatibility_date = "2026-01-01"
+
+# The same files the Android app uses are served as the web app.
+[assets]
+directory = "./app/src/main/assets"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "meshtalk"
+database_id = "00000000-0000-0000-0000-000000000000"   # filled in by the GitHub workflow
+
+[[durable_objects.bindings]]
+name = "HUB"
+class_name = "Hub"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Hub"]

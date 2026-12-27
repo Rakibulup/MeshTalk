@@ -1,0 +1,252 @@
+/* Video calls, and voice calls over the internet (WebRTC). Nearby voice calls are handled in Java. */
+(function () {
+  'use strict';
+  var App = window.App, t = App.t, Net = window.Net;
+  var call = null, mediaWaiter = null;
+
+  function android() { return window.Android; }
+
+  function askPermission(video) {
+    return new Promise(function (resolve, reject) {
+      mediaWaiter = function (ok) { if (ok) resolve(); else reject(new Error('permission')); };
+      android().media(video);
+    });
+  }
+
+  function send(c, data) {
+    data.k = 'call';
+    data.cid = c.cid;
+    data.name = App.me.name;
+    if (c.path === 'net') Net.send(c.peer, data.c === 'offer' ? 'offer' : 'sig', data);
+    else android().rtcSend(c.peer, JSON.stringify(data));
+  }
+
+  // Wait until the addresses are in the description, so one message is enough.
+  function gathered(pc) {
+    return new Promise(function (resolve) {
+      if (pc.iceGatheringState === 'complete') return resolve();
+      var done = function () { resolve(); };
+      pc.addEventListener('icegatheringstatechange', function () { if (pc.iceGatheringState === 'complete') done(); });
+      setTimeout(done, 3000);
+    });
+  }
+
+  function newCall(peer, name, video, path, cid) {
+    return { peer: peer, name: name, video: video, path: path, cid: cid, state: 'idle', speaker: video, muted: false, camOff: false,
+      facing: 'user', since: 0, timers: [], local: null, pc: null, localView: null, remoteView: null };
+  }
+
+  function view(stream, cls, silent) {
+    var v = document.createElement('video');
+    v.className = cls;
+    v.autoplay = true;
+    v.setAttribute('playsinline', '');
+    v.muted = silent;
+    v.srcObject = stream;
+    return v;
+  }
+
+  function later(c, ms, action) { c.timers.push(setTimeout(function () { if (call === c) action(); }, ms)); }
+
+  function connectMedia(c) {
+    return askPermission(c.video).then(function () {
+      return navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true },
+        video: c.video ? { facingMode: c.facing, width: { ideal: 640 }, height: { ideal: 480 } } : false
+      });
+    }).then(function (stream) {
+      if (call !== c) { stream.getTracks().forEach(function (x) { x.stop(); }); throw new Error('ended'); }
+      c.local = stream;
+      c.localView = view(stream, 'local', true);
+      var pc = c.pc = new RTCPeerConnection({ iceServers: c.path === 'net' ? Net.ice() : [] });
+      stream.getTracks().forEach(function (track) { pc.addTrack(track, stream); });
+      pc.ontrack = function (e) {
+        if (!c.remoteView) c.remoteView = view(e.streams[0], 'remote', false);
+        else c.remoteView.srcObject = e.streams[0];
+        show();
+      };
+      pc.oniceconnectionstatechange = function () {
+        var s = pc.iceConnectionState;
+        if ((s === 'connected' || s === 'completed') && c.state !== 'active') {
+          c.state = 'active';
+          c.since = Date.now();
+          android().webCall('active', c.video);
+          show();
+        } else if (s === 'failed') {
+          end(true, c.path === 'net' ? 'netCallFailed' : 'sameWifi');
+        } else if (s === 'disconnected') {
+          later(c, 12000, function () { if (pc.iceConnectionState === 'disconnected') end(true); });
+        }
+      };
+      return pc;
+    });
+  }
+
+  function fail(c, error) {
+    if (call !== c) return;
+    end(true, error && error.message === 'permission' ? 'camMic' : 'netCallFailed');
+  }
+
+  function start(peer, name, video, path) {
+    if (call || !android()) return;
+    var c = call = newCall(peer, name, video, path, App.me.id + '-' + Date.now());
+    c.state = 'outgoing';
+    c.outgoing = true;
+    android().callScreen(true);
+    show();
+    connectMedia(c).then(function (pc) {
+      android().webCall('outgoing', video);
+      show();
+      return pc.createOffer().then(function (offer) { return pc.setLocalDescription(offer); })
+        .then(function () { return gathered(pc); });
+    }).then(function () {
+      if (call !== c) return;
+      send(c, { c: 'offer', video: video, sdp: c.pc.localDescription.sdp });
+      later(c, 45000, function () { if (c.state === 'outgoing') end(true, 'noAnswer'); });
+    }).catch(function (e) { fail(c, e); });
+  }
+
+  function accept() {
+    var c = call;
+    if (!c || c.state !== 'incoming') return;
+    c.state = 'connecting';
+    android().webCall('accepted', c.video);
+    show();
+    connectMedia(c).then(function (pc) {
+      return pc.setRemoteDescription({ type: 'offer', sdp: c.offer })
+        .then(function () { return pc.createAnswer(); })
+        .then(function (answer) { return pc.setLocalDescription(answer); })
+        .then(function () { return gathered(pc); });
+    }).then(function () {
+      if (call !== c) return;
+      send(c, { c: 'answer', sdp: c.pc.localDescription.sdp });
+      later(c, 25000, function () { if (c.state !== 'active') end(true, c.path === 'net' ? 'netCallFailed' : 'sameWifi'); });
+    }).catch(function (e) { fail(c, e); });
+  }
+
+  function log(peer, name, mine, seconds, answered, video) {
+    App.logCall({ peer: peer, name: name, mine: mine, seconds: seconds, answered: answered, video: video, at: Date.now() });
+  }
+
+  function end(tell, reason) {
+    var c = call;
+    if (!c) return;
+    call = null;
+    if (tell) send(c, { c: 'end' });
+    c.timers.forEach(clearTimeout);
+    if (c.local) c.local.getTracks().forEach(function (x) { x.stop(); });
+    if (c.pc) c.pc.close();
+    android().webCall('idle', c.video);
+    android().callScreen(false);
+    log(c.peer, c.name, !!c.outgoing, c.since ? Math.floor((Date.now() - c.since) / 1000) : 0, !!c.since, c.video);
+    show();
+    if (reason) App.toast(t(reason));
+  }
+
+  function signal(from, data, age, path) {
+    var name = String(data.name || from).slice(0, 30);
+    if (data.c === 'offer' && call && call.cid === data.cid) return;   // the server delivered it again
+    if (data.c === 'offer') {
+      if (age > 45000) { log(from, name, false, 0, false, !!data.video); return; }
+      if (call || App.nativeBusy()) { send({ peer: from, cid: data.cid, path: path }, { c: 'end' }); return; }
+      var c = call = newCall(from, name, !!data.video, path, data.cid);
+      c.state = 'incoming';
+      c.offer = data.sdp;
+      Net.refreshIce();
+      android().callScreen(true);
+      android().ring(name);
+      later(c, 40000, function () { if (c.state === 'incoming') end(false); });
+      show();
+    } else if (call && call.cid === data.cid && call.peer === from) {
+      if (data.c === 'answer' && call.state === 'outgoing') {
+        var current = call;
+        current.state = 'connecting';
+        show();
+        current.pc.setRemoteDescription({ type: 'answer', sdp: data.sdp }).catch(function (e) { fail(current, e); });
+        later(current, 25000, function () {
+          if (current.state !== 'active') end(true, current.path === 'net' ? 'netCallFailed' : 'sameWifi');
+        });
+      } else if (data.c === 'end') {
+        end(false);
+      }
+    }
+  }
+
+  function switchCamera() {
+    var c = call;
+    if (!c || !c.pc || !c.video) return;
+    var next = c.facing === 'user' ? 'environment' : 'user';
+    c.local.getVideoTracks().forEach(function (x) { x.stop(); });   // some phones allow one camera at a time
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: next } }).then(function (stream) {
+      if (call !== c) { stream.getTracks().forEach(function (x) { x.stop(); }); return; }
+      c.facing = next;
+      var track = stream.getVideoTracks()[0];
+      track.enabled = !c.camOff;
+      c.local.getVideoTracks().forEach(function (x) { c.local.removeTrack(x); });
+      c.local.addTrack(track);
+      c.pc.getSenders().forEach(function (s) { if (s.track && s.track.kind === 'video') s.replaceTrack(track); });
+      c.localView.srcObject = c.local;
+      show();
+    }).catch(function () { App.toast(t('camMic')); });
+  }
+
+  var clock;
+  function show() {
+    clearInterval(clock);
+    var screen = App.byId('call'), c = call;
+    screen.textContent = '';
+    if (!c) { screen.className = 'hidden'; return; }
+    var video = c.video && c.remoteView && c.state === 'active';
+    screen.className = c.state + (video ? ' video' : '');
+    var label = c.state === 'incoming' ? t(c.video ? 'incomingVideo' : 'incoming') : c.state === 'outgoing' ? t('calling') : t('connecting');
+    var status = App.el('div', 'status', label);
+    var controls = App.el('div', 'controls');
+    function control(icon, text, cls, action) {
+      controls.appendChild(App.add(App.el('div', 'control'), App.iconButton('big ' + cls, icon, text, action), App.el('div', '', text)));
+    }
+    var hangUp = function () { end(true); };
+    if (c.state === 'incoming') {
+      control('phone', t('reject'), 'red down', hangUp);
+      control(c.video ? 'video' : 'phone', t('accept'), 'green', accept);
+    } else {
+      if (c.local) {
+        control(c.muted ? 'micOff' : 'mic', t(c.muted ? 'muted' : 'mute'), c.muted ? 'active' : '', function () {
+          c.muted = !c.muted;
+          c.local.getAudioTracks().forEach(function (x) { x.enabled = !c.muted; });
+          show();
+        });
+        if (c.video) {
+          control('video', t('camera'), c.camOff ? 'active' : '', function () {
+            c.camOff = !c.camOff;
+            c.local.getVideoTracks().forEach(function (x) { x.enabled = !c.camOff; });
+            show();
+          });
+          control('flip', t('flip'), '', switchCamera);
+        }
+        control('speaker', t('speaker'), c.speaker ? 'active' : '', function () {
+          c.speaker = !c.speaker;
+          android().webSpeaker(c.speaker, c.video);
+          show();
+        });
+      }
+      control('phone', t('end'), 'red down', hangUp);
+    }
+    if (c.remoteView) screen.appendChild(c.remoteView);       // also plays the sound in voice calls
+    if (c.localView && c.video) screen.appendChild(c.localView);
+    App.add(screen, App.el('div', 'brand', 'MeshTalk'), App.add(App.el('div', 'face'), App.avatar(c.name)),
+      App.el('div', 'who', c.name), status, controls);
+    [c.remoteView, c.localView].forEach(function (v) { if (v && v.parentNode) { var p = v.play(); if (p) p.catch(function () {}); } });
+    if (c.state === 'active') {
+      var tick = function () { status.textContent = App.duration(Math.floor((Date.now() - c.since) / 1000)); };
+      tick();
+      clock = setInterval(tick, 1000);
+    }
+  }
+
+  window.Rtc = {
+    start: start,
+    signal: signal,
+    busy: function () { return !!call; },
+    media: function (ok) { if (mediaWaiter) mediaWaiter(ok); mediaWaiter = null; }
+  };
+})();

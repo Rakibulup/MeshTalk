@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; style-src 'self' file:; script-src 'self' file:; img-src 'self' data:; media-src data: blob: mediastream:; connect-src 'self' wss:">
+<title>MeshTalk</title>
+<meta name="theme-color" content="#10b5a5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="view"></main>
+<nav id="nav"></nav>
+<div id="sheet" class="hidden"></div>
+<div id="dialog" class="overlay hidden">
+  <div class="card box">
+    <h2 id="dTitle"></h2>
+    <p id="dText"></p>
+    <div id="dCode" class="code"></div>
+    <div class="row">
+      <button id="dNo" class="btn ghost"></button>
+      <button id="dYes" class="btn"></button>
+    </div>
+  </div>
+</div>
+<div id="call" class="hidden"></div>
+<div id="toast" class="hidden"></div>
+<script src="config.js"></script>
+<script src="web.js"></script>
+<script src="app.js"></script>
+<script src="net.js"></script>
+<script src="rtc.js"></script>
+<script src="msg.js"></script>
+<script src="chat.js"></script>
+<script src="start.js"></script>
+</body>
+</html>

@@ -1,0 +1,717 @@
+/* MeshTalk UI: shared helpers and the main screens. Networking lives in Java (window.Android). */
+(function () {
+  'use strict';
+
+  var TEXT = {
+    bn: {
+      home: 'হোম', chats: 'চ্যাট', nearby: 'কাছাকাছি', settings: 'সেটিংস',
+      recent: 'সাম্প্রতিক কথোপকথন', empty: 'এখনো কোনো কথোপকথন নেই। "কাছাকাছি" থেকে অন্য ফোনের সাথে যুক্ত হোন।',
+      search: 'খুঁজুন', find: 'ডিভাইস খোঁজা শুরু করুন', stop: 'খোঁজা বন্ধ করুন', disconnect: 'সব সংযোগ বিচ্ছিন্ন করুন',
+      searching: 'খোঁজা হচ্ছে... অন্য ফোনেও এই বাটন চাপুন। ১ মিনিট পর নিজে থেমে যাবে।', off: 'বন্ধ আছে',
+      getApp: 'অ্যান্ড্রয়েড অ্যাপ নামান', reaching: 'ফোনটি খোঁজা হচ্ছে...', unreachable: 'ফোনটি কাছে পাওয়া যায়নি', notNearby: 'এই আইডির সাথে কাছাকাছি পেয়ার করা নেই',
+      background: 'ব্যাকগ্রাউন্ডে চালু রাখুন', backgroundHelp: 'কল ও মেসেজ সময়মতো পেতে অনুমতি দিন',
+      connect: 'যুক্ত করুন', connecting: 'যুক্ত হচ্ছে...', open: 'চ্যাট', pair: 'পেয়ার করুন', relayPeer: 'রিলে ফোন', online: 'সংযুক্ত',
+      write: 'মেসেজ লিখুন...', send: 'পাঠান', sending: 'যাচ্ছে', sent: 'পাঠানো হয়েছে', queued: 'অপেক্ষায়', delivered: 'পৌঁছেছে', failed: 'যায়নি',
+      relay: 'অন্য ফোন হয়ে যাবে', viaNet: 'ইন্টারনেটে',
+      newChat: 'আইডি দিয়ে নতুন চ্যাট', newChatHelp: 'বন্ধুর MeshTalk আইডি লিখুন', add: 'চ্যাট শুরু করুন', badId: 'আইডি ঠিক নয় (যেমন MT-1A2B3C)',
+      call: 'অডিও কল', calling: 'কল যাচ্ছে...', incoming: 'ভয়েস কল আসছে', incomingVideo: 'ভিডিও কল আসছে', end: 'কল কাটুন',
+      speaker: 'স্পিকার', mute: 'মিউট', muted: 'মিউট করা', video: 'ভিডিও কল', camera: 'ক্যামেরা', flip: 'ঘুরান',
+      voiceCall: 'ভয়েস কল', missed: 'মিসড কল', noAnswer: 'কল ধরেনি', mic: 'মাইক্রোফোনের অনুমতি দেওয়া হয়নি।',
+      request: 'সংযোগের অনুরোধ', compare: 'দুই ফোনে একই কোড দেখা যাচ্ছে কি না মিলিয়ে নিন।', accept: 'গ্রহণ', reject: 'বাতিল',
+      yourName: 'আপনার নাম', save: 'সংরক্ষণ', saved: 'সংরক্ষিত হয়েছে', theme: 'থিম', system: 'সিস্টেম', light: 'লাইট', dark: 'ডার্ক', language: 'ভাষা',
+      id: 'ডিভাইস আইডি', copyShare: 'আইডি শেয়ার করুন', shareText: 'MeshTalk-এ আমার আইডি:',
+      secConnect: 'সংযোগ', secLook: 'চেহারা', secData: 'ডেটা ও তথ্য',
+      auto: 'নিজে থেকে যুক্ত হবে', autoHelp: 'পেয়ার করা ফোন কাছে এলে',
+      relayMode: 'রিলে মোড (পাল্লা বাড়ান)', relayHelp: 'প্রস্তাবিত: চালু রাখুন, আপনার ও অন্যদের মেসেজ আরও দূরে পৌঁছাবে',
+      sounds: 'মেসেজের শব্দ', soundsHelp: 'পাঠানো ও আসার সময়',
+      internet: 'ইন্টারনেট মোড', server: 'সার্ভারের ঠিকানা (খালি = অ্যাপের নিজেরটা)', accessKey: 'ACCESS_KEY (না থাকলে খালি)', connectNet: 'সংযোগ করুন', netOn: 'সংযুক্ত', netOff: 'চালু নয়',
+      clear: 'সব চ্যাট মুছুন', confirmClear: 'সব মেসেজ মুছে যাবে।', about: 'সম্পর্কে', encrypted: 'মেসেজ end-to-end এনক্রিপ্টেড',
+      profile: 'প্রোফাইল', message: 'মেসেজ', nickname: 'ডাকনাম বদলান', safety: 'নিরাপত্তা কোড', safetyHelp: 'দুই ফোনে একই হলে মাঝে কেউ নেই।', noKey: 'এখনো পাওয়া যায়নি',
+      status: 'অবস্থা', firstChat: 'প্রথম কথা', messagesCount: 'মেসেজ', voiceCount: 'ভয়েস মেসেজ', paired: 'পেয়ার করা আছে', notPaired: 'পেয়ার করা নেই',
+      forget: 'পেয়ারিং ও চ্যাট মুছুন', confirmForget: 'এই ফোনের পেয়ারিং ও চ্যাট মুছে যাবে।',
+      reply: 'রিপ্লাই', copy: 'কপি', edit: 'এডিট', delMe: 'আমার থেকে মুছুন', delAll: 'সবার থেকে মুছুন', deleted: 'মেসেজটি মুছে ফেলা হয়েছে', edited: 'এডিট করা',
+      editing: 'মেসেজ এডিট করছেন', you: 'আপনি', copied: 'কপি হয়েছে',
+      photo: 'ছবি', photoFail: 'ছবিটি পাঠানো যায়নি।', download: 'ফোনে সেভ করুন', saved2: 'গ্যালারিতে সেভ হয়েছে', voice: 'ভয়েস মেসেজ', recording: 'রেকর্ড হচ্ছে', isTyping: 'লিখছেন...', isRecording: 'ভয়েস রেকর্ড করছেন...', voiceFail: 'ভয়েস রেকর্ড করা যায়নি।',
+      connectFailed: 'সংযোগ হয়নি।', noApp: 'এই পেজ শুধু Android অ্যাপের ভেতরে কাজ করে।',
+      permission: 'অনুমতি দেওয়া হয়নি। ফোনের Settings থেকে অ্যাপের অনুমতি চালু করুন।',
+      bluetooth_off: 'Bluetooth চালু করে আবার চেষ্টা করুন।', wifi_off: 'Wi-Fi বন্ধ, তাই Bluetooth দিয়ে খোঁজা হচ্ছে।',
+      location_off: 'Location চালু করে আবার চেষ্টা করুন।', start_failed: 'খোঁজা শুরু করা যায়নি।',
+      pair_mismatch: 'পেয়ারিং মেলেনি। দুই ফোনেই চ্যাটটি মুছে আবার যুক্ত করুন।',
+      keyChanged: 'এই আইডির নিরাপত্তা কোড বদলে গেছে (নতুন ইনস্টল হতে পারে)। নতুনটি বিশ্বাস করবেন?', noNetPeer: 'প্রাপক এখনো ইন্টারনেট মোড চালু করেননি।',
+      badKey: 'ACCESS_KEY ভুল।', idTaken: 'এই আইডি সার্ভারে অন্য ফোনের নামে আছে।', netFailed: 'সার্ভারে সমস্যা হয়েছে।', unreadable: 'একটি মেসেজ পড়া যায়নি।',
+      netCallFailed: 'কল সংযোগ হয়নি। নেটওয়ার্ক বদলে চেষ্টা করুন (বা TURN চালু করুন)।', sameWifi: 'ইন্টারনেট ছাড়া ভিডিও কলে দুই ফোনকে একই Wi-Fi বা হটস্পটে থাকতে হবে।',
+      camMic: 'ক্যামেরা/মাইক্রোফোন ব্যবহার করা যায়নি।'
+    },
+    en: {
+      home: 'Home', chats: 'Chats', nearby: 'Nearby', settings: 'Settings',
+      recent: 'Recent conversations', empty: 'No conversations yet. Connect to another phone from "Nearby".',
+      search: 'Search', find: 'Start finding devices', stop: 'Stop searching', disconnect: 'Disconnect all',
+      searching: 'Searching... press this button on the other phone too. Stops after 1 minute.', off: 'Not searching',
+      getApp: 'Get the Android app', reaching: 'Looking for the phone...', unreachable: 'That phone is not nearby', notNearby: 'Not paired with this ID nearby',
+      background: 'Keep running in background', backgroundHelp: 'Allow this so calls and messages arrive on time',
+      connect: 'Connect', connecting: 'Connecting...', open: 'Chat', pair: 'Pair', relayPeer: 'Relay phone', online: 'Connected',
+      write: 'Write a message...', send: 'Send', sending: 'Sending', sent: 'Sent', queued: 'Waiting', delivered: 'Delivered', failed: 'Not sent',
+      relay: 'Goes through other phones', viaNet: 'On the internet',
+      newChat: 'New chat by ID', newChatHelp: 'Enter your friend\'s MeshTalk ID', add: 'Start chat', badId: 'Invalid ID (like MT-1A2B3C)',
+      call: 'Voice call', calling: 'Calling...', incoming: 'Incoming voice call', incomingVideo: 'Incoming video call', end: 'End call',
+      speaker: 'Speaker', mute: 'Mute', muted: 'Muted', video: 'Video call', camera: 'Camera', flip: 'Flip',
+      voiceCall: 'Voice call', missed: 'Missed call', noAnswer: 'No answer', mic: 'Microphone permission denied.',
+      request: 'Connection request', compare: 'Check that both phones show the same code.', accept: 'Accept', reject: 'Reject',
+      yourName: 'Your name', save: 'Save', saved: 'Saved', theme: 'Theme', system: 'System', light: 'Light', dark: 'Dark', language: 'Language',
+      id: 'Device ID', copyShare: 'Share my ID', shareText: 'My MeshTalk ID:',
+      secConnect: 'Connection', secLook: 'Appearance', secData: 'Data and info',
+      auto: 'Connect automatically', autoHelp: 'When a paired phone is near',
+      relayMode: 'Relay mode (longer range)', relayHelp: 'Recommended: keep it on so your messages and others reach farther',
+      sounds: 'Message sounds', soundsHelp: 'On send and receive',
+      internet: 'Internet mode', server: 'Server address (empty = built-in)', accessKey: 'ACCESS_KEY (if any)', connectNet: 'Connect', netOn: 'Connected', netOff: 'Off',
+      clear: 'Delete all chats', confirmClear: 'All messages will be deleted.', about: 'About', encrypted: 'Messages are end-to-end encrypted',
+      profile: 'Profile', message: 'Message', nickname: 'Change nickname', safety: 'Safety code', safetyHelp: 'If both phones match, nobody is in between.', noKey: 'Not available yet',
+      status: 'Status', firstChat: 'First chat', messagesCount: 'Messages', voiceCount: 'Voice messages', paired: 'Paired', notPaired: 'Not paired',
+      forget: 'Delete pairing and chat', confirmForget: 'This pairing and chat will be deleted.',
+      reply: 'Reply', copy: 'Copy', edit: 'Edit', delMe: 'Delete for me', delAll: 'Delete for everyone', deleted: 'This message was deleted', edited: 'edited',
+      editing: 'Editing message', you: 'You', copied: 'Copied',
+      photo: 'Photo', photoFail: 'Could not send the photo.', download: 'Save to phone', saved2: 'Saved to gallery', voice: 'Voice message', recording: 'Recording', isTyping: 'typing...', isRecording: 'recording voice...', voiceFail: 'Could not record voice.',
+      connectFailed: 'Connection failed.', noApp: 'This page only works inside the Android app.',
+      permission: 'Permission denied. Enable it in the phone Settings.',
+      bluetooth_off: 'Turn on Bluetooth and try again.', wifi_off: 'Wi-Fi is off, searching with Bluetooth.',
+      location_off: 'Turn on Location and try again.', start_failed: 'Could not start searching.',
+      pair_mismatch: 'Pairing does not match. Delete the chat on both phones and connect again.',
+      keyChanged: 'The safety code for this ID changed (maybe reinstalled). Trust the new one?', noNetPeer: 'The receiver has not turned on internet mode yet.',
+      badKey: 'Wrong ACCESS_KEY.', idTaken: 'This ID belongs to another phone on the server.', netFailed: 'Server problem.', unreadable: 'A message could not be read.',
+      netCallFailed: 'Call could not connect. Try another network (or enable TURN).', sameWifi: 'Without internet, video calls need both phones on the same Wi-Fi or hotspot.',
+      camMic: 'Camera or microphone is not available.'
+    }
+  };
+
+  var ICONS = {
+    home: 'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10', chats: 'M4 5h16v11H9l-5 4z',
+    nearby: 'M12 12h.01M8.5 15.5a5 5 0 010-7M15.5 8.5a5 5 0 010 7M5.6 18.4a9 9 0 010-12.8M18.4 5.6a9 9 0 010 12.8',
+    settings: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4', back: 'M15 5l-7 7 7 7', send: 'M4 12l16-8-6 16-3-6z',
+    phone: 'M6 3h4l2 5-3 2a12 12 0 005 5l2-3 5 2v4a2 2 0 01-2 2A16 16 0 014 5a2 2 0 012-2z',
+    mic: 'M9 6a3 3 0 016 0v5a3 3 0 01-6 0zM5 11a7 7 0 0014 0M12 18v3',
+    micOff: 'M9 6a3 3 0 016 0v5a3 3 0 01-6 0zM5 11a7 7 0 0014 0M12 18v3M4 4l16 16',
+    speaker: 'M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11',
+    trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', video: 'M4 6h11v12H4zM15 10l6-3v10l-6-3',
+    flip: 'M4 9a8 8 0 0114-3l2 2M20 4v4h-4M20 15a8 8 0 01-14 3l-2-2M4 20v-4h4',
+    smile: 'M12 3a9 9 0 100 18 9 9 0 000-18zM8.5 14a4.5 4.5 0 007 0M9 9.5h.01M15 9.5h.01',
+    compose: 'M12 5H5v14h14v-7M9 15l1-4 8-8 3 3-8 8z', close: 'M6 6l12 12M18 6L6 18', reply: 'M9 7l-5 5 5 5M4 12h9a7 7 0 017 7',
+    copy: 'M9 9h11v11H9zM5 15H4V4h11v1', edit: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3', play: 'M8 5l11 7-11 7z', pause: 'M9 5v14M15 5v14',
+    user: 'M12 4a4 4 0 100 8 4 4 0 000-8zM4 21a8 8 0 0116 0', link: 'M10 14l4-4M8 12l-3 3a3 3 0 004 4l3-3M16 12l3-3a3 3 0 00-4-4l-3 3',
+    relay: 'M5 19h.01M12 5h.01M19 19h.01M12 12h.01M12 12V6M12 12l-6 6M12 12l6 6', globe: 'M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
+    moon: 'M20 14A8 8 0 1110 4a7 7 0 0010 10z', bell: 'M6 16V10a6 6 0 0112 0v6l2 2H4zM10 21h4', share: 'M12 15V4M8 8l4-4 4 4M5 12v8h14v-8',
+    image: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9h.01',
+    lock: 'M6 11h12v9H6zM8 11V8a4 4 0 018 0v3', info: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v5M12 8h.01', right: 'M9 5l7 7-7 7'
+  };
+
+  function load(key, fallback) {
+    try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; }
+  }
+  function store(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+  }
+
+  var me = load('me', null);
+  if (!me) {
+    var id = 'MT-' + Math.random().toString(16).slice(2, 8).toUpperCase();
+    me = { id: id, name: 'User ' + id.slice(3, 6), lang: 'bn', theme: 'system' };
+    store('me', me);
+  }
+  var chats = load('chats', {});   // deviceId -> {name, nick, unread, messages: []}
+  var peers = {};                  // endpointId -> {id, name, state}
+  var requests = [];
+  var prefs = { auto: true, relay: false };
+  var tab = 'home', openId = null, profileId = null, searching = false, toastTimer, clock = null;
+  var call = { state: 'idle', name: '' }, nightMode = false, netOpen = false;
+
+  function t(key) { return TEXT[me.lang][key] || key; }
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined) node.textContent = text;   // never innerHTML: names and messages come from other phones
+    return node;
+  }
+  function add(parent) {
+    for (var i = 1; i < arguments.length; i++) if (arguments[i]) parent.appendChild(arguments[i]);
+    return parent;
+  }
+  function button(cls, label, action) {
+    var b = el('button', cls, label);
+    b.onclick = action;
+    return b;
+  }
+  function icon(name) {
+    var ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('class', 'ic');
+    var path = document.createElementNS(ns, 'path');
+    path.setAttribute('d', ICONS[name]);
+    svg.appendChild(path);
+    return svg;
+  }
+  function iconButton(cls, name, label, action) {
+    var b = button(cls, undefined, action);
+    b.appendChild(icon(name));
+    b.setAttribute('aria-label', label);
+    return b;
+  }
+  function logo() {
+    var ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 48 48');
+    svg.setAttribute('class', 'logo');
+    [['rect', { x: 2, y: 2, width: 44, height: 44, rx: 14, fill: '#12b8a6' }],
+      ['path', { d: 'M9 13a5 5 0 015-5h20a5 5 0 015 5v15a5 5 0 01-5 5H21l-9 7v-7.500a5 5 0 01-3-4.500z', fill: '#fff' }],
+      ['path', { d: 'M16 25l8-10 8 10M16 25h16', fill: 'none', stroke: '#12b8a6', 'stroke-width': 2.5 }],
+      ['circle', { cx: 24, cy: 15, r: 3.6, fill: '#0d5c55' }], ['circle', { cx: 16, cy: 25, r: 3.6, fill: '#0d5c55' }],
+      ['circle', { cx: 32, cy: 25, r: 3.6, fill: '#0d5c55' }]
+    ].forEach(function (part) {
+      var node = document.createElementNS(ns, part[0]);
+      for (var key in part[1]) node.setAttribute(key, part[1][key]);
+      svg.appendChild(node);
+    });
+    return svg;
+  }
+  function firstChar(name) { return Array.from ? Array.from(name)[0].toUpperCase() : name.charAt(0); }
+  function avatar(name, online) {
+    var a = el('div', 'avatar', firstChar(name || '?'));
+    var hue = 0;
+    for (var i = 0; i < name.length; i++) hue = (hue * 31 + name.charCodeAt(i)) % 360;
+    a.style.background = 'linear-gradient(135deg,hsl(' + hue + ',62%,52%),hsl(' + (hue + 40) % 360 + ',62%,38%))';
+    if (online) a.appendChild(el('i', 'dot'));
+    return a;
+  }
+  function toast(message) {
+    $('toast').textContent = message;
+    $('toast').className = '';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { $('toast').className = 'hidden'; }, 3500);
+  }
+  function native(method) {
+    if (!window.Android) { toast(t('noApp')); return false; }
+    var args = Array.prototype.slice.call(arguments, 1);
+    window.Android[method].apply(window.Android, args);
+    return true;
+  }
+  function endpointOf(deviceId) {
+    for (var key in peers) if (peers[key].id === deviceId && peers[key].state === 'connected') return key;
+    return null;
+  }
+  function chatName(chat) { return chat.nick || chat.name; }
+  function chatFor(peer) {
+    var chat = chats[peer.id] || (chats[peer.id] = { name: peer.name, unread: 0, messages: [] });
+    if (peer.name && peer.name !== peer.id) chat.name = peer.name;
+    return chat;
+  }
+  function saveChats() { store('chats', chats); }
+  function clockText(time) { return new Date(time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
+  function dateText(time) { return new Date(time).toLocaleDateString(me.lang === 'bn' ? 'bn-BD' : 'en-GB'); }
+  function duration(seconds) {
+    var s = seconds % 60;
+    return Math.floor(seconds / 60) + ':' + (s < 10 ? '0' : '') + s;
+  }
+  function preview(m) {
+    if (m.deleted) return t('deleted');
+    if (m.call) {
+      if (m.call.answered) return t(m.call.video ? 'video' : 'voiceCall') + ' · ' + duration(m.call.seconds);
+      return t(m.mine ? 'noAnswer' : 'missed');
+    }
+    if (m.image) return '📷 ' + t('photo');
+    if (m.audio) return '🎤 ' + t('voice') + ' · ' + duration(m.audio.seconds);
+    return m.text;
+  }
+
+  // ---- theme: Android tells us the system setting and colours its own bars to match ----
+  function applyTheme() {
+    var dark = me.theme === 'dark' || (me.theme === 'system' && nightMode);
+    document.body.className = dark ? 'dark' : '';
+    if (window.Android) window.Android.theme(dark);
+  }
+
+  // ---- bottom sheet ----
+  function sheet(build) {
+    var box = $('sheet');
+    box.textContent = '';
+    var panel = el('div', 'panel');
+    build(panel, closeSheet);
+    add(box, el('div', 'handle'), panel);
+    box.className = '';
+    box.onclick = function (e) { if (e.target === box) closeSheet(); };
+  }
+  function closeSheet() { $('sheet').className = 'hidden'; $('sheet').textContent = ''; }
+
+  function row(title, sub, side, action, online) {
+    var card = el('div', 'item');
+    add(card, avatar(title, online), add(el('div', 'grow'), el('div', 'title', title), el('div', 'muted', sub)), side);
+    if (action) card.onclick = action;
+    return card;
+  }
+
+  function chatList(filter) {
+    var box = el('div', 'list');
+    Object.keys(chats)
+      .filter(function (k) { return chatName(chats[k]).toLowerCase().indexOf(filter) >= 0; })
+      .sort(function (a, b) { return lastTime(chats[b]) - lastTime(chats[a]); })
+      .forEach(function (k) {
+        var c = chats[k], last = c.messages[c.messages.length - 1];
+        var side = el('div', 'side');
+        if (last) side.appendChild(el('div', 'muted', clockText(last.time)));
+        if (c.unread) side.appendChild(el('span', 'badge', c.unread));
+        var item = row(chatName(c), last ? preview(last) : (endpointOf(k) ? t('online') : k), side,
+          function () { openChat(k); }, !!endpointOf(k));
+        if (c.unread) item.className += ' unread';
+        box.appendChild(item);
+      });
+    if (!box.firstChild) box.appendChild(el('p', 'muted empty', t('empty')));
+    return box;
+  }
+  function lastTime(chat) {
+    var m = chat.messages[chat.messages.length - 1];
+    return m ? m.time : 0;
+  }
+
+  function newChatSheet() {
+    sheet(function (panel, close) {
+      var input = el('input');
+      input.placeholder = 'MT-XXXXXX';
+      input.className = 'idinput';
+      add(panel, el('h2', '', t('newChat')), el('p', 'muted', t('newChatHelp')), input,
+        button('btn wide', t('add'), function () {
+          var other = input.value.trim().toUpperCase();
+          if (!/^MT-[0-9A-F]{4,8}$/.test(other) || other === me.id) { toast(t('badId')); return; }
+          chatFor({ id: other, name: chats[other] ? chats[other].name : other });
+          close();
+          openChat(other);
+        }));
+    });
+  }
+
+  function header(title, action) {
+    return add(el('div', 'header'), title, action);
+  }
+
+  // ---- settings ----
+  function group(label, rows) {
+    var card = el('div', 'group');
+    rows.forEach(function (r) { if (r) card.appendChild(r); });
+    return add(el('div'), el('h3', '', label), card);
+  }
+  function setting(iconName, color, title, sub, end, action) {
+    var badge = el('div', 'sicon');
+    badge.style.background = color;
+    badge.appendChild(icon(iconName));
+    var line = add(el('div', 'srow'), badge, add(el('div', 'grow'), el('div', 'stitle', title), sub ? el('div', 'muted wrap', sub) : null), end);
+    if (action) line.onclick = action;
+    return line;
+  }
+  function toggle(on) { return el('div', on ? 'switch on' : 'switch'); }
+  function segmented(value, options, change) {
+    var box = el('div', 'segments');
+    options.forEach(function (o) {
+      box.appendChild(button(o[0] === value ? 'on' : '', o[1], function () {
+        change(o[0]);
+        store('me', me);
+        identify('identity');
+        applyTheme();
+        render();
+      }));
+    });
+    return box;
+  }
+  function chevron() { var i = icon('right'); i.setAttribute('class', 'ic chev'); return i; }
+
+  function nameSheet() {
+    sheet(function (panel, close) {
+      var input = el('input');
+      input.value = me.name;
+      input.maxLength = 30;
+      add(panel, el('h2', '', t('yourName')), input, button('btn wide', t('save'), function () {
+        var v = input.value.replace(/\|/g, '').trim();
+        if (!v) return;
+        me.name = v;
+        store('me', me);
+        identify('identity');
+        window.Net.connect();
+        close();
+        toast(t('saved'));
+        render();
+      }));
+    });
+  }
+
+  function internetSheet() {
+    sheet(function (panel, close) {
+      var config = window.Net.config();
+      var url = el('input');
+      url.placeholder = t('server');
+      url.value = config.url;
+      var key = el('input');
+      key.placeholder = t('accessKey');
+      key.type = 'password';
+      key.value = config.key;
+      add(panel, el('h2', '', t('internet')), url, key, button('btn wide', t('connectNet'), function () {
+        window.Net.configure(url.value, key.value);
+        close();
+        render();
+      }));
+    });
+  }
+
+  function share() {
+    var site = window.Net.server();
+    native('share', t('shareText') + ' ' + me.id + (site ? '\n' + site : ''));
+  }
+
+  var screens = {
+    home: function (page) {
+      var word = add(el('div', 'wordmark'), add(el('span', 'word'), el('b', '', 'Mesh'), document.createTextNode('Talk')), logo());
+      add(page, header(word, iconButton('round', 'compose', t('newChat'), newChatSheet)),
+        add(el('div', 'body'), el('h3', '', t('recent')), chatList('')));
+    },
+    chats: function (page) {
+      var search = el('input', 'search');
+      search.placeholder = t('search');
+      var list = chatList('');
+      var body = el('div', 'body');
+      search.oninput = function () {
+        var next = chatList(search.value.toLowerCase());
+        body.replaceChild(next, list);
+        list = next;
+      };
+      var badge = el('div', 'sicon');
+      badge.style.background = 'var(--teal)';
+      badge.appendChild(icon('compose'));
+      var start = add(el('div', 'newchat'), badge, add(el('div', 'grow'), el('div', 'stitle', t('newChat')), el('div', 'muted', t('newChatHelp'))), chevron());
+      start.onclick = newChatSheet;
+      add(body, search, start, list);
+      add(page, header(el('h1', '', t('chats')), iconButton('round', 'compose', t('newChat'), newChatSheet)), body);
+    },
+    nearby: function (page) {
+      var body = el('div', 'body');
+      add(body, button('btn wide', searching ? t('stop') : t('find'), function () {
+        if (searching) native('endSearch');
+        else native('start');
+      }), el('p', 'muted', searching ? t('searching') : t('off')));
+      if (Object.keys(peers).some(function (k) { return peers[k].state === 'connected' || peers[k].state === 'relay'; })) {
+        body.appendChild(button('btn ghost wide', t('disconnect'), function () { native('stop'); }));
+      }
+      Object.keys(peers).forEach(function (key) {
+        var p = peers[key];
+        var label = p.state === 'connected' ? t('open') : p.state === 'relay' ? t('pair') : p.state === 'connecting' ? t('connecting') : t('connect');
+        var b = button('btn ghost', label, function () {
+          if (p.state === 'connected') { openChat(p.id); return; }
+          if (p.state === 'relay') { native('pair', key); return; }
+          if (native('connect', key)) { p.state = 'connecting'; render(); }
+        });
+        b.disabled = p.state === 'connecting';
+        body.appendChild(row(p.name, p.state === 'connected' ? t('online') : p.state === 'relay' ? t('relayPeer') : p.id, b, null, p.state === 'connected'));
+      });
+      add(page, header(el('h1', '', t('nearby'))), body);
+    },
+    settings: function (page) {
+      var big = avatar(me.name);
+      big.className += ' huge';
+      var profile = add(el('div', 'hero'), big, el('div', 'who', me.name), el('div', 'muted', me.id),
+        add(el('div', 'actions'), action('edit', t('yourName'), nameSheet), action('share', t('copyShare'), share)));
+      var sound = load('sound', true);
+      add(page, header(el('h1', '', t('settings'))), add(el('div', 'body'), profile,
+        group(t('secConnect'), [
+          !window.WEB && setting('link', '#0a84ff', t('auto'), t('autoHelp'), toggle(prefs.auto), function () { prefs.auto = !prefs.auto; native('auto', prefs.auto); render(); }),
+          !window.WEB && setting('relay', '#8e44ec', t('relayMode'), t('relayHelp'), toggle(prefs.relay), function () { prefs.relay = !prefs.relay; native('relayMode', prefs.relay); render(); }),
+          !window.WEB && window.Android && window.Android.battery &&
+            setting('bell', '#2ebd6b', t('background'), t('backgroundHelp'), chevron(), function () { window.Android.battery(); }),
+          setting('globe', '#12b8a6', t('internet'), window.Net.ready() ? t('netOn') : t('netOff'), chevron(), internetSheet)
+        ]),
+        group(t('secLook'), [
+          setting('moon', '#5856d6', t('theme'), '', segmented(me.theme, [['system', t('system')], ['light', t('light')], ['dark', t('dark')]], function (v) { me.theme = v; })),
+          setting('globe', '#ff9500', t('language'), '', segmented(me.lang, [['bn', 'বাংলা'], ['en', 'English']], function (v) { me.lang = v; })),
+          setting('bell', '#ff375f', t('sounds'), t('soundsHelp'), toggle(sound), function () { store('sound', !sound); render(); })
+        ]),
+        group(t('secData'), [
+          window.WEB && setting('share', '#12b8a6', t('getApp'), 'MeshTalk.apk', chevron(), function () { location.href = 'MeshTalk.apk'; }),
+          setting('user', '#64748b', t('id'), me.id, chevron(), share),
+          setting('lock', '#2ebd6b', t('about'), 'MeshTalk 0.10 · ' + t('encrypted')),
+          setting('trash', '#e5484d', t('clear'), '', chevron(), function () {
+            if (!window.confirm(t('confirmClear'))) return;
+            chats = {};
+            saveChats();
+            window.Msg.clearAll();
+            toast(t('saved'));
+          })
+        ])));
+    }
+  };
+
+  function action(iconName, label, handler) {
+    return add(el('div', 'action'), iconButton('round', iconName, label, handler), el('div', '', label));
+  }
+
+  // ---- contact profile ----
+  function renderProfile(view) {
+    var id = profileId, chat = chats[id], online = !!endpointOf(id);
+    var big = avatar(chatName(chat), online);
+    big.className += ' huge';
+    var reach = online || window.Net.ready() || !!(window.Android && window.Android.reach);
+    var audio = action('phone', t('call'), function () { window.Chat.call(id, false); });
+    var video = action('video', t('video'), function () { window.Chat.call(id, true); });
+    audio.firstChild.disabled = video.firstChild.disabled = !reach;
+    var code = el('div', 'safety', '…');
+    window.Net.safetyCode(id).then(function (value) { code.textContent = value || t('noKey'); });
+    var voices = chat.messages.filter(function (m) { return m.audio && !m.deleted; }).length;
+    var messages = chat.messages.filter(function (m) { return !m.call && !m.deleted; }).length;
+    function info(iconName, color, title, value) { return setting(iconName, color, title, value); }
+    var page = el('div', 'page');
+    add(page, header(add(el('div', 'headline'), iconButton('round plain', 'back', 'Back', window.handleBack), el('h2', '', t('profile')))),
+      add(el('div', 'body'),
+        add(el('div', 'hero'), big, el('div', 'who', chatName(chat)), el('div', 'muted', chat.nick ? chat.name + ' · ' + id : id),
+          add(el('div', 'actions'), action('chats', t('message'), function () { openChat(id); }), audio, video,
+            action('edit', t('nickname'), function () {
+              sheet(function (panel, close) {
+                var input = el('input');
+                input.value = chat.nick || '';
+                input.placeholder = chat.name;
+                input.maxLength = 30;
+                add(panel, el('h2', '', t('nickname')), input, button('btn wide', t('save'), function () {
+                  chat.nick = input.value.trim();
+                  saveChats();
+                  close();
+                  render();
+                }));
+              });
+            }))),
+        group(t('about'), [
+          info('nearby', '#0a84ff', t('status'), online ? t('online') : window.Net.ready() ? t('viaNet') : t('relay')),
+          info('link', '#8e44ec', window.Msg.paired(id) ? t('paired') : t('notPaired'), ''),
+          info('chats', '#12b8a6', t('messagesCount'), String(messages)),
+          info('mic', '#ff9500', t('voiceCount'), String(voices)),
+          info('info', '#64748b', t('firstChat'), chat.messages.length ? dateText(chat.messages[0].time) : '—')
+        ]),
+        group(t('safety'), [setting('lock', '#2ebd6b', t('encrypted'), t('safetyHelp')), code]),
+        button('btn danger wide', t('forget'), function () {
+          if (!window.confirm(t('confirmForget')) || !native('forget', id)) return;
+          window.Msg.clearChat(chat);
+          delete chats[id];
+          saveChats();
+          profileId = openId = null;
+          render();
+        })));
+    view.appendChild(page);
+  }
+
+  function render() {
+    var view = $('view');
+    var input = $('input');
+    var draft = input ? input.value : null, focused = input && document.activeElement === input;
+    var scroller = view.querySelector('.page, .msgs');
+    var oldScroll = scroller ? { cls: scroller.className, top: scroller.scrollTop, end: scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 60 } : null;
+    view.textContent = '';
+    $('nav').textContent = '';
+    if (profileId && chats[profileId]) {
+      $('nav').className = 'hidden';
+      renderProfile(view);
+    } else if (openId && chats[openId]) {
+      $('nav').className = 'hidden';
+      window.Chat.render(view, openId, draft, focused, oldScroll);
+      return;
+    } else {
+      $('nav').className = '';
+      var page = el('div', 'page');
+      screens[tab](page);
+      view.appendChild(page);
+    }
+    var now = view.querySelector('.page');
+    if (now && oldScroll && oldScroll.cls === 'page') now.scrollTop = oldScroll.top;
+    (window.WEB ? ['home', 'chats', 'settings'] : ['home', 'chats', 'nearby', 'settings']).forEach(function (name) {
+      var b = button(tab === name ? 'on' : '', t(name), function () { tab = name; render(); });
+      b.insertBefore(add(el('span', 'pill'), icon(name)), b.firstChild);
+      $('nav').appendChild(b);
+    });
+  }
+
+  // do not redraw a form while the user is typing in it
+  function refresh() {
+    var active = document.activeElement;
+    var typing = active && active.tagName === 'INPUT' && active.id !== 'input';
+    if (openId && !profileId || !typing) render();
+  }
+
+  function openChat(deviceId) {
+    var endpoint = endpointOf(deviceId);
+    if (!chats[deviceId] && endpoint) chatFor(peers[endpoint]);
+    openId = deviceId;
+    profileId = null;
+    chats[deviceId].unread = 0;
+    saveChats();
+    window.Chat.reset();
+    render();
+    // connect to the phone quietly if it is nearby
+    if (!endpoint && window.Android && window.Android.reach) window.Android.reach(deviceId, false, true);
+  }
+
+  // ---- native voice call screen ----
+  function showCall() {
+    clearInterval(clock);
+    var screen = $('call');
+    screen.textContent = '';
+    if (call.state === 'idle') { screen.className = 'hidden'; return; }
+    screen.className = call.state;
+    var status = el('div', 'status', call.state === 'incoming' ? t('incoming') : call.state === 'outgoing' ? t('calling') : '0:00');
+    var face = add(el('div', 'face'), avatar(call.name || '?'));
+    var controls = el('div', 'controls');
+    function control(iconName, label, cls, handler) {
+      controls.appendChild(add(el('div', 'control'), iconButton('big ' + cls, iconName, label, handler), el('div', '', label)));
+    }
+    var hangUp = function () { native('endCall'); };
+    if (call.state === 'incoming') {
+      control('phone', t('reject'), 'red down', hangUp);
+      control('phone', t('accept'), 'green', function () { native('acceptCall'); });
+    } else {
+      if (call.state === 'active') control(call.muted ? 'micOff' : 'mic', t(call.muted ? 'muted' : 'mute'), call.muted ? 'active' : '', function () { native('mute', !call.muted); });
+      control('phone', t('end'), 'red down', hangUp);
+      if (call.state === 'active') {
+        control('speaker', t('speaker'), call.speaker ? 'active' : '', function () { native('speaker', !call.speaker); });
+        var tick = function () { status.textContent = duration(Math.max(0, Math.floor((Date.now() - call.since) / 1000))); };
+        tick();
+        clock = setInterval(tick, 1000);
+      }
+    }
+    add(screen, el('div', 'brand', 'MeshTalk'), face, el('div', 'who', call.name), status, controls);
+  }
+
+  function showDialog() {
+    var r = requests[0];
+    if (!r) { $('dialog').className = 'overlay hidden'; return; }
+    $('dialog').className = 'overlay';
+    $('dTitle').textContent = t('request');
+    $('dText').textContent = r.name + ' — ' + t('compare');
+    $('dCode').textContent = r.code;
+    $('dYes').textContent = t('accept');
+    $('dNo').textContent = t('reject');
+    function reply(accept) {
+      requests.shift();
+      native('answer', r.endpoint, accept);
+      showDialog();
+    }
+    $('dYes').onclick = function () { reply(true); };
+    $('dNo').onclick = function () { reply(false); };
+  }
+
+  function setPeer(e, state) { peers[e.endpoint] = { id: e.id, name: e.name, state: state }; }
+  function dropRequest(endpoint) {
+    requests = requests.filter(function (r) { return r.endpoint !== endpoint; });
+    showDialog();
+  }
+  function identify(method) {
+    if (window.Android) window.Android[method](me.id, me.name, me.lang);
+  }
+
+  window.onNative = function (e) {
+    var peer = peers[e.endpoint];
+    switch (e.type) {
+      case 'state':
+        searching = e.searching;
+        prefs.auto = e.auto !== false;
+        prefs.relay = !!e.relay;
+        peers = {};
+        requests = [];
+        e.peers.forEach(function (p) {
+          peers[p.endpoint] = { id: p.id, name: p.name, state: p.state };
+          if ((p.state === 'connecting' || p.state === 'verify') && p.code) requests.push(p);
+          if (p.state === 'connected') { chatFor(p); window.Msg.hello(p.id); }
+        });
+        showDialog();
+        break;
+      case 'night': nightMode = e.on; applyTheme(); return;
+      case 'started': searching = true; break;
+      case 'searchEnded':
+        searching = false;
+        Object.keys(peers).forEach(function (k) { if (peers[k].state === 'found') delete peers[k]; });
+        break;
+      case 'stopped': searching = false; peers = {}; requests = []; showDialog(); break;
+      case 'found':
+        Object.keys(peers).forEach(function (k) {
+          if (k !== e.endpoint && peers[k].id === e.id && peers[k].state === 'found') delete peers[k];
+        });
+        if (!peer) setPeer(e, 'found');
+        break;
+      case 'request': setPeer(e, 'connecting'); requests.push(e); showDialog(); break;
+      case 'lost': delete peers[e.endpoint]; break;
+      case 'relay': setPeer(e, 'relay'); window.Msg.flush(); break;
+      case 'connected':
+        setPeer(e, 'connected');
+        chatFor(e);
+        saveChats();
+        dropRequest(e.endpoint);
+        window.Msg.hello(e.id);
+        break;
+      case 'connectFailed':
+        if (peer) peer.state = 'found';
+        dropRequest(e.endpoint);
+        if (!e.quiet) toast(t('connectFailed'));
+        break;
+      case 'disconnected': delete peers[e.endpoint]; dropRequest(e.endpoint); break;
+      case 'message': window.Msg.fromMesh(e); return;
+      case 'net': window.Net.onServer(e.data); return;
+      case 'netclosed': window.Net.closed(); return;
+      case 'media': if (!window.Chat.media(e.ok)) window.Rtc.media(e.ok); return;
+      case 'rtc':
+        var data;
+        try { data = JSON.parse(e.data); } catch (err) { return; }
+        if (data.k === 'key') { window.Net.learn({ id: e.from, pub: data.pub, name: e.name }); window.Msg.flush(); }
+        else if (data.k === 'typing') window.Chat.typing(e.from, data.what);
+        else window.Rtc.signal(e.from, data, 0, 'near');
+        return;
+      case 'status': window.Msg.status(e); break;
+      case 'call':
+        if (e.state === 'incoming' && window.Rtc.busy()) { native('endCall'); return; }
+        if (window.Rtc.busy()) return;
+        if ((call.state === 'idle') !== (e.state === 'idle') && window.Android) window.Android.callScreen(e.state !== 'idle');
+        call = e;
+        showCall();
+        break;
+      case 'calllog': logCall(e); return;
+      case 'photosaved': toast(t(e.ok ? 'saved2' : 'netFailed')); return;
+      case 'reached': window.Chat.call(e.id, e.video); break;
+      case 'error': toast(t(e.code) + (e.detail ? ' (' + e.detail + ')' : '')); break;
+    }
+    refresh();
+  };
+
+  function logCall(e) {
+    var who = chatFor({ id: e.peer, name: e.name });
+    who.messages.push({ id: 'call-' + e.at, mine: e.mine, time: e.at, status: 'sent', text: '',
+      call: { answered: e.answered, seconds: e.seconds, video: e.video } });
+    if (!e.mine && !e.answered && openId !== e.peer) who.unread++;
+    saveChats();
+    refresh();
+  }
+
+  window.handleBack = function () {
+    if (call.state !== 'idle' || window.Rtc.busy()) return true;   // leave a call with its red button
+    if ($('sheet').className !== 'hidden') { closeSheet(); return true; }
+    if (window.Chat.back()) return true;
+    if (profileId) { profileId = null; render(); return true; }
+    if (openId) { openId = null; window.Chat.reset(); render(); return true; }
+    if (tab !== 'home') { tab = 'home'; render(); return true; }
+    return false;
+  };
+
+  window.App = {
+    me: me, t: t, el: el, add: add, button: button, icon: icon, avatar: avatar, iconButton: iconButton, byId: $, toast: toast,
+    load: load, store: store, duration: duration, clockText: clockText, dateText: dateText, preview: preview, sheet: sheet, closeSheet: closeSheet,
+    native: native, endpointOf: endpointOf, chatFor: chatFor, chatName: chatName, logCall: logCall, render: refresh, saveChats: saveChats,
+    chats: function () { return chats; },
+    openId: function () { return profileId ? null : openId; },
+    showProfile: function (id) { profileId = id; render(); },
+    nativeBusy: function () { return call.state !== 'idle'; }
+  };
+
+  // the other scripts load after this one and need window.App
+  window.startApp = function () {
+    applyTheme();
+    render();
+    identify('ready');
+    window.Net.connect();
+  };
+})();
