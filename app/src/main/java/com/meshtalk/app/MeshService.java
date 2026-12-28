@@ -81,6 +81,8 @@ public class MeshService extends Service {
             return START_NOT_STICKY;
         }
         if (intent == null) MeshCore.get(this).startAuto(); // restarted by Android
+        // With the connection goes the page that can read what arrives.
+        handler.post(() -> Page.ensure(this));
         boolean inCall = intent != null && intent.getBooleanExtra(EXTRA_CALL, false);
         Notifier notifier = new Notifier(this);
         try {

@@ -92,16 +92,16 @@ nav button.on .pill{background:rgba(18,184,166,.18);color:var(--teal)}
 .intro{text-align:center;padding:18px 0;cursor:pointer}
 .lockline{display:flex;align-items:center;justify-content:center}
 .lockline .ic{width:14px;height:14px;margin-right:4px}
-.day{display:table;margin:12px auto 6px;font-size:12px;color:var(--muted);background:var(--in);border-radius:9px;padding:3px 12px;box-shadow:0 1px 1px rgba(0,0,0,.08)}
-.line{display:flex;margin-top:3px;padding:0 6px}
-.line.first{margin-top:10px}
+.day{display:table;margin:18px auto 8px;font-size:12px;color:var(--muted);background:var(--in);border-radius:9px;padding:3px 12px;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.line{display:flex;margin-top:6px;padding:0 6px}
+.line.first{margin-top:14px}
 .line.me{justify-content:flex-end}
-.line.reacted{margin-bottom:15px}
-.msg{position:relative;min-width:104px;max-width:84%;background:var(--in);border-radius:14px;padding:7px 10px 6px 12px;font-size:16px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word;overflow-wrap:anywhere;box-shadow:0 1px 1.5px rgba(0,0,0,.13);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .12s}
+.line.reacted{padding-bottom:20px}
+.msg{position:relative;min-width:104px;max-width:84%;background:var(--in);border-radius:16px;padding:8px 11px 7px 13px;font-size:16px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word;overflow-wrap:anywhere;box-shadow:0 1px 1.5px rgba(0,0,0,.13);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .12s}
 .line.me .msg{background:var(--out)}
 /* the small tail on the first bubble of a run */
 .line.first .msg{border-top-left-radius:3px}
-.line.me.first .msg{border-top-left-radius:14px;border-top-right-radius:3px}
+.line.me.first .msg{border-top-left-radius:16px;border-top-right-radius:3px}
 .line.first .msg:before{content:'';position:absolute;top:0;left:-6px;border-top:9px solid var(--in);border-left:7px solid transparent}
 .line.me.first .msg:before{left:auto;right:-6px;border-left:0;border-right:7px solid transparent;border-top-color:var(--out)}
 /* time and ticks sit at the end of the last line, or just under it */
@@ -113,7 +113,9 @@ nav button.on .pill{background:rgba(18,184,166,.18);color:var(--teal)}
 .tick.sending .ic,.tick.queued .ic{width:13px;height:13px}
 .tick.delivered{color:var(--tick)}
 .msg.hasvoice .meta{margin-top:0}
-.msg.callmsg .meta{margin-top:-6px}
+.callmsg .voice{padding-right:6px}
+.callwords{white-space:nowrap}
+.callwords .meta{float:none;margin:2px 0 0;justify-content:flex-start}
 .msg.hasphoto{padding:3px}
 .msg.hasphoto:before{display:none}
 .msg.hasphoto .meta{position:absolute;right:9px;bottom:9px;margin:0;padding:1px 7px;border-radius:9px;background:rgba(0,0,0,.5);color:#fff;opacity:1}
@@ -129,7 +131,7 @@ nav button.on .pill{background:rgba(18,184,166,.18);color:var(--teal)}
 .quote b{color:var(--tick);display:block}
 .flash{animation:flash 1.2s}
 @keyframes flash{30%{filter:brightness(1.35);transform:scale(1.04)}}
-.reaction{position:absolute;left:8px;bottom:-16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 7px;font-size:13px;line-height:21px;color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.18);font-style:normal}
+.reaction{position:absolute;left:8px;bottom:-17px;background:var(--card);border:2px solid var(--chat);border-radius:13px;padding:0 8px;font-size:14px;line-height:21px;color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.18);font-style:normal}
 .line.me .reaction{left:auto;right:8px}
 .todown{position:absolute;right:12px;bottom:12px;width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--muted);box-shadow:0 3px 10px rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center;z-index:2}
 .todown .badge{position:absolute;top:-6px;right:-2px}
@@ -182,7 +184,21 @@ nav button.on .pill{background:rgba(18,184,166,.18);color:var(--teal)}
 .box p{margin-top:8px}
 .code{font-size:34px;letter-spacing:6px;font-weight:bold;color:var(--teal);margin:14px 0 18px}
 .row{display:flex;justify-content:space-between}
-#toast{position:fixed;left:24px;right:24px;bottom:96px;z-index:12;background:#000d;color:#fff;border-radius:14px;padding:12px;text-align:center;font-size:14px}
+#toast{position:fixed;left:20px;right:20px;bottom:96px;z-index:14;display:flex;align-items:center;max-width:420px;margin:0 auto;background:var(--card);color:var(--text);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:rise .2s ease-out}
+#toast span:last-child{min-width:0;overflow-wrap:anywhere}
+.tmark{display:flex;color:var(--teal);margin-right:10px;flex:none}
+@keyframes rise{from{transform:translateY(12px);opacity:0}}
+.overlay.confirm{z-index:13}
+.overlay .box{box-shadow:0 16px 48px rgba(0,0,0,.35);animation:rise .2s ease-out}
+.overlay .row .btn{flex:1;margin:0 4px}
+.overlay .row{margin-top:20px}
+.qmark{display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:28px;background:rgba(18,184,166,.15);color:var(--teal);margin:0 auto 12px}
+.qmark.danger{background:rgba(229,72,77,.13);color:#e5484d}
+.qtext{font-size:16px;line-height:1.5;overflow-wrap:anywhere}
+.btn.red{background:#e5484d;color:#fff}
+.side .muted{font-size:12px}
+.item .tick{vertical-align:-3px;margin:0 4px 0 0;color:var(--muted)}
+.item .tick.delivered{color:var(--teal)}
 .hidden{display:none!important}
 
 #call{position:fixed;top:0;left:0;right:0;bottom:0;z-index:10;display:flex;flex-direction:column;align-items:center;padding:36px 20px 44px;color:#fff;background:linear-gradient(170deg,#0d5c55,#0b1718 70%)}

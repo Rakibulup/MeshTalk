@@ -31,7 +31,7 @@
       forget: 'পেয়ারিং ও চ্যাট মুছুন', confirmForget: 'এই ফোনের পেয়ারিং ও চ্যাট মুছে যাবে।',
       reply: 'রিপ্লাই', copy: 'কপি', edit: 'এডিট', delMe: 'আমার থেকে মুছুন', delAll: 'সবার থেকে মুছুন', deleted: 'মেসেজটি মুছে ফেলা হয়েছে', edited: 'এডিট করা',
       editing: 'মেসেজ এডিট করছেন', you: 'আপনি', copied: 'কপি হয়েছে',
-      contacts: 'সেভ করা কন্টাক্ট', profilePhoto: 'প্রোফাইল ছবি', choosePhoto: 'নতুন ছবি বাছুন', removePhoto: 'ছবি সরিয়ে দিন', toBottom: 'নিচে যান',
+      contacts: 'সেভ করা কন্টাক্ট', today: 'আজ', yesterday: 'গতকাল', cancel: 'বাতিল', ok: 'ঠিক আছে', yesDelete: 'মুছে ফেলুন', trust: 'বিশ্বাস করুন', profilePhoto: 'প্রোফাইল ছবি', choosePhoto: 'নতুন ছবি বাছুন', removePhoto: 'ছবি সরিয়ে দিন', toBottom: 'নিচে যান',
       photo: 'ছবি', photoFail: 'ছবিটি পাঠানো যায়নি।', download: 'ফোনে সেভ করুন', saved2: 'গ্যালারিতে সেভ হয়েছে', voice: 'ভয়েস মেসেজ', recording: 'রেকর্ড হচ্ছে', isTyping: 'লিখছেন...', isRecording: 'ভয়েস রেকর্ড করছেন...', voiceFail: 'ভয়েস রেকর্ড করা যায়নি।',
       connectFailed: 'সংযোগ হয়নি।', noApp: 'এই পেজ শুধু Android অ্যাপের ভেতরে কাজ করে।',
       permission: 'অনুমতি দেওয়া হয়নি। ফোনের Settings থেকে অ্যাপের অনুমতি চালু করুন।',
@@ -71,7 +71,7 @@
       forget: 'Delete pairing and chat', confirmForget: 'This pairing and chat will be deleted.',
       reply: 'Reply', copy: 'Copy', edit: 'Edit', delMe: 'Delete for me', delAll: 'Delete for everyone', deleted: 'This message was deleted', edited: 'edited',
       editing: 'Editing message', you: 'You', copied: 'Copied',
-      contacts: 'Saved contacts', profilePhoto: 'Profile photo', choosePhoto: 'Choose a new photo', removePhoto: 'Remove photo', toBottom: 'Go to bottom',
+      contacts: 'Saved contacts', today: 'Today', yesterday: 'Yesterday', cancel: 'Cancel', ok: 'OK', yesDelete: 'Delete', trust: 'Trust', profilePhoto: 'Profile photo', choosePhoto: 'Choose a new photo', removePhoto: 'Remove photo', toBottom: 'Go to bottom',
       photo: 'Photo', photoFail: 'Could not send the photo.', download: 'Save to phone', saved2: 'Saved to gallery', voice: 'Voice message', recording: 'Recording', isTyping: 'typing...', isRecording: 'recording voice...', voiceFail: 'Could not record voice.',
       connectFailed: 'Connection failed.', noApp: 'This page only works inside the Android app.',
       permission: 'Permission denied. Enable it in the phone Settings.',
@@ -125,7 +125,7 @@
   var requests = [];
   var prefs = { auto: true, relay: false };
   var tab = 'home', openId = null, profileId = null, searching = false, toastTimer, clock = null;
-  var call = { state: 'idle', name: '' }, nightMode = false, netOpen = false;
+  var call = { state: 'idle', name: '' }, nightMode = false, netOpen = false, shown = false;
 
   function t(key) { return TEXT[me.lang][key] || key; }
   function $(id) { return document.getElementById(id); }
@@ -193,11 +193,52 @@
     return a;
   }
   function toast(message) {
-    $('toast').textContent = message;
+    $('toast').textContent = '';
+    add($('toast'), add(el('span', 'tmark'), icon('info')), el('span', '', message));
     $('toast').className = '';
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { $('toast').className = 'hidden'; }, 3500);
   }
+  // Questions and notices in the app's own style, in place of the system's boxes.
+  var asking = [];
+  function ask(message, yes, danger, no) {
+    return new Promise(function (resolve) {
+      var screen = el('div', 'overlay confirm'), mark = el('span', 'qmark' + (danger ? ' danger' : ''));
+      mark.appendChild(icon(danger ? 'trash' : 'info'));
+      function done(answer) {
+        if (!screen.parentNode) return;
+        screen.parentNode.removeChild(screen);
+        asking.splice(asking.indexOf(done), 1);
+        resolve(answer);
+      }
+      var row = el('div', 'row');
+      if (no !== null) row.appendChild(button('btn ghost', no || t('cancel'), function () { done(false); }));
+      row.appendChild(button('btn' + (danger ? ' red' : ''), yes || t('ok'), function () { done(true); }));
+      add(screen, add(el('div', 'card box'), mark, el('p', 'qtext', message), row));
+      asking.push(done);
+      document.body.appendChild(screen);
+    });
+  }
+  function visible() { return window.WEB ? !document.hidden : shown; }
+  function sameDay(a, b) { return a.toDateString() === b.toDateString(); }
+  function dayLabel(time, short) {
+    var date = new Date(time), now = new Date();
+    if (sameDay(date, now)) return t('today');
+    now.setDate(now.getDate() - 1);
+    if (sameDay(date, now)) return t('yesterday');
+    return date.toLocaleDateString(me.lang === 'bn' ? 'bn-BD' : 'en-GB',
+      short ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+  function listTime(time) { return sameDay(new Date(time), new Date()) ? clockText(time) : dayLabel(time, true); }
+  function ticks(m) {
+    var tick = el('span', 'tick ' + m.status);
+    tick.appendChild(icon(m.status === 'delivered' ? 'checks' : m.status === 'sent' ? 'check' : 'clock'));
+    tick.setAttribute('role', 'img');
+    tick.setAttribute('aria-label', t(m.status));
+    tick.title = t(m.status);
+    return tick;
+  }
+
   function native(method) {
     if (!window.Android) { toast(t('noApp')); return false; }
     var args = Array.prototype.slice.call(arguments, 1);
@@ -281,10 +322,14 @@
       .forEach(function (k) {
         var c = chats[k], last = c.messages[c.messages.length - 1];
         var side = el('div', 'side');
-        if (last) side.appendChild(el('div', 'muted', clockText(last.time)));
+        if (last) side.appendChild(el('div', 'muted', listTime(last.time)));
         if (c.unread) side.appendChild(el('span', 'badge', c.unread));
         var item = row(chatName(c), last ? snippet('muted', preview(last), previewKind(last)) : (endpointOf(k) ? t('online') : k), side,
           function () { openChat(k); }, !!endpointOf(k), c.photo);
+        if (last && last.mine && !last.call && !last.deleted) {
+          var line = item.querySelector('.grow').lastChild;
+          line.insertBefore(ticks(last), line.firstChild);
+        }
         if (c.unread) item.className += ' unread';
         box.appendChild(item);
       });
@@ -543,13 +588,16 @@
         group(t('secData'), [
           window.WEB && setting('share', '#12b8a6', t('getApp'), 'MeshTalk.apk', chevron(), function () { location.href = 'MeshTalk.apk'; }),
           setting('user', '#64748b', t('id'), me.id, chevron(), share),
-          setting('lock', '#2ebd6b', t('about'), 'MeshTalk 0.11 · ' + t('encrypted')),
+          setting('lock', '#2ebd6b', t('about'), 'MeshTalk 0.12 · ' + t('encrypted')),
           setting('trash', '#e5484d', t('clear'), '', chevron(), function () {
-            if (!window.confirm(t('confirmClear'))) return;
-            chats = {};
-            saveChats();
-            window.Msg.clearAll();
-            toast(t('saved'));
+            ask(t('confirmClear'), t('yesDelete'), true).then(function (sure) {
+              if (!sure) return;
+              chats = {};
+              saveChats();
+              window.Msg.clearAll();
+              toast(t('saved'));
+              render();
+            });
           })
         ])));
     }
@@ -602,12 +650,14 @@
         ]),
         group(t('safety'), [setting('lock', '#2ebd6b', t('encrypted'), t('safetyHelp')), code]),
         button('btn danger wide', t('forget'), function () {
-          if (!window.confirm(t('confirmForget')) || !native('forget', id)) return;
-          window.Msg.clearChat(chat);
-          delete chats[id];
-          saveChats();
-          profileId = openId = null;
-          render();
+          ask(t('confirmForget'), t('yesDelete'), true).then(function (sure) {
+            if (!sure || !native('forget', id)) return;
+            window.Msg.clearChat(chat);
+            delete chats[id];
+            saveChats();
+            profileId = openId = null;
+            render();
+          });
         })));
     view.appendChild(page);
   }
@@ -658,9 +708,23 @@
     saveChats();
     window.Chat.reset();
     render();
+    clearNotice(deviceId);
     if (chats[deviceId].messages.length) window.Msg.sharePhoto(deviceId);
     // connect to the phone quietly if it is nearby
     if (!endpoint && window.Android && window.Android.reach) window.Android.reach(deviceId, false, true);
+  }
+
+  function clearNotice(id) {
+    if (window.Android && window.Android.clearNotice) window.Android.clearNotice(id);
+  }
+
+  // A message notification was tapped: show exactly that conversation.
+  function jumpTo(id) {
+    if (!chats[id]) return;
+    closeSheet();
+    window.Chat.back();   // closes an open photo
+    if (openId !== id) $('view').textContent = '';   // the typed draft belongs to the other chat
+    openChat(id);
   }
 
   // ---- native voice call screen ----
@@ -738,6 +802,22 @@
         showDialog();
         break;
       case 'night': nightMode = e.on; applyTheme(); return;
+      case 'visible':
+        shown = e.on;
+        if (!shown) return;
+        if (openId && !profileId && chats[openId]) {
+          chats[openId].unread = 0;
+          saveChats();
+          clearNotice(openId);
+        }
+        break;
+      case 'openchat': jumpTo(e.id); return;
+      case 'reply':   // typed into a notification
+        if (chats[e.id]) {
+          chats[e.id].unread = 0;
+          window.Msg.sendText(e.id, String(e.text).slice(0, 2000));
+        }
+        return;
       case 'started': searching = true; break;
       case 'searchEnded':
         searching = false;
@@ -804,6 +884,7 @@
 
   window.handleBack = function () {
     if (call.state !== 'idle' || window.Rtc.busy()) return true;   // leave a call with its red button
+    if (asking.length) { asking[asking.length - 1](false); return true; }
     if ($('sheet').className !== 'hidden') { closeSheet(); return true; }
     if (window.Chat.back()) return true;
     if (profileId) { profileId = null; render(); return true; }
@@ -813,7 +894,7 @@
   };
 
   window.App = {
-    me: me, t: t, el: el, add: add, button: button, icon: icon, avatar: avatar, iconButton: iconButton, byId: $, toast: toast,
+    ask: ask, visible: visible, dayLabel: dayLabel, ticks: ticks, jumpTo: jumpTo, me: me, t: t, el: el, add: add, button: button, icon: icon, avatar: avatar, iconButton: iconButton, byId: $, toast: toast,
     load: load, store: store, duration: duration, clockText: clockText, dateText: dateText, preview: preview, previewKind: previewKind, snippet: snippet, sheet: sheet, closeSheet: closeSheet,
     native: native, endpointOf: endpointOf, chatFor: chatFor, chatName: chatName, logCall: logCall, render: refresh, saveChats: saveChats,
     chats: function () { return chats; },

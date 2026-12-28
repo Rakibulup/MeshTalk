@@ -65,9 +65,10 @@
   }
 
   // ---- notifications ----
-  function notify(title, body) {
+  function notify(title, body, chat) {
     if (!document.hidden || !window.Notification || Notification.permission !== 'granted' || !worker) return;
-    worker.showNotification(title, { body: body, icon: 'icon-192.png', tag: 'meshtalk', renotify: true });
+    worker.showNotification(title, { body: body, icon: 'icon-192.png', tag: chat ? 'meshtalk-' + chat : 'meshtalk',
+      renotify: true, data: { chat: chat || null } });
   }
   function subscribe() {
     if (!pushKey || !worker || !worker.pushManager || !window.Notification || Notification.permission !== 'granted') return;
@@ -80,6 +81,9 @@
     }).catch(function () {});
   }
   if (navigator.serviceWorker) {
+    navigator.serviceWorker.addEventListener('message', function (e) {
+      if (e.data && e.data.chat) emit({ type: 'openchat', id: e.data.chat });
+    });
     navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; })
       .then(function (registration) { worker = registration; subscribe(); }).catch(function () {});
   }
@@ -129,11 +133,11 @@
       if (state === 'outgoing') ringWith(440, 3000);
       else stopRing();
     },
-    notifyMessage: function (title, text) { notify(title, text); },
+    notifyMessage: function (chat, title, text) { notify(title, text, chat); },
     share: function (text) {
       if (navigator.share) navigator.share({ text: text }).catch(function () {});
       else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { window.App.toast(text); });
-      else window.prompt('', text);
+      else window.App.ask(text, null, false, null);
     },
     theme: function (dark) {
       var meta = document.querySelector('meta[name="theme-color"]');

@@ -15,6 +15,9 @@ self.addEventListener('push', function (e) {
 self.addEventListener('notificationclick', function (e) {
   e.notification.close();
   e.waitUntil(self.clients.matchAll({ type: 'window' }).then(function (list) {
-    return list.length ? list[0].focus() : self.clients.openWindow('./');
+    var chat = e.notification.data && e.notification.data.chat;
+    if (!list.length) return self.clients.openWindow('./');
+    if (chat) list[0].postMessage({ chat: chat });
+    return list[0].focus();
   }));
 });

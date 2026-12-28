@@ -128,6 +128,30 @@ class MeshCore implements NearbyManager.Listener, NetClient.Listener {
         visible = value;
         if (visible) notifier.clearMessages();
         else nearby.endSearch(); // no scanning in the background
+        emitVisible();
+    }
+
+    private void emitVisible() {
+        JSONObject event = json("visible");
+        put(event, "on", visible);
+        emit(event);
+    }
+
+    /** A message notification was tapped. */
+    void openChat(String chatId) {
+        notifier.clearChat(chatId);
+        JSONObject event = json("openchat");
+        put(event, "id", chatId);
+        keepOrEmit(event);
+    }
+
+    /** An answer typed into a notification: the page encrypts and sends it. */
+    void reply(String chatId, String text) {
+        notifier.replied(chatId, text, bangla());
+        JSONObject event = json("reply");
+        put(event, "id", chatId);
+        put(event, "text", text);
+        keepOrEmit(event);
     }
 
     /** The page has loaded: send it the current state and whatever arrived while it was away. */
@@ -143,6 +167,7 @@ class MeshCore implements NearbyManager.Listener, NetClient.Listener {
             prefs.edit().remove("inbox").apply();
             emit(json("state").put("searching", nearby.isSearching()).put("peers", list)
                     .put("auto", prefs.getBoolean("auto", true)).put("relay", relayOn()));
+            emitVisible();
             for (int i = 0; i < inbox.length(); i++) emit(inbox.getJSONObject(i));
             emitCall(callState);
         } catch (JSONException ignored) {
@@ -419,7 +444,7 @@ class MeshCore implements NearbyManager.Listener, NetClient.Listener {
             String title = name == null || name.isEmpty() ? "MeshTalk" : name;
             if (kind.equals("offer")) {
                 if (callState.equals("idle")) ring(title);
-            } else {
+            } else if (ui == null) { // with the page running, it shows the message itself
                 notifier.message(title, bangla() ? "নতুন মেসেজ" : "New message");
             }
         }
@@ -469,8 +494,12 @@ class MeshCore implements NearbyManager.Listener, NetClient.Listener {
         handler.postDelayed(stopRinging, 40_000);
     }
 
-    void notifyMessage(String title, String text) {
-        if (!visible) notifier.message(title, text);
+    void notifyMessage(String chatId, String title, String text, String photo) {
+        if (!visible) notifier.chat(chatId, title, text, photo, bangla());
+    }
+
+    void clearNotice(String chatId) {
+        notifier.clearChat(chatId);
     }
 
     void webCall(String state, boolean video) {

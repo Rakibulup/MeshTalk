@@ -324,7 +324,7 @@
   }
 
   function bubbleFor(id, chat, m) {
-    var wrap = el('div', m.mine ? 'line me' : 'line');
+    var wrap = el('div', m.mine ? 'line me' : 'line'), words = null;
     var bubble = el('div', 'msg' + (m.call ? ' callmsg' : '') + (m.deleted ? ' gone' : ''));
     bubble.setAttribute('data-id', m.id);
     if (m.reply) {
@@ -367,22 +367,17 @@
     } else if (m.call && !m.deleted) {
       var mark = el('span', 'callmark' + (!m.call.answered && !m.mine ? ' missed' : ''));
       mark.appendChild(App.icon(m.call.video ? 'video' : 'phone'));
-      add(bubble, add(el('div', 'voice'), mark, el('span', 'body-text', App.preview(m))));
+      var words = el('div', 'callwords');
+      words.appendChild(el('span', 'body-text', App.preview(m)));
+      add(bubble, add(el('div', 'voice'), mark, words));
     } else {
       bubble.appendChild(el('span', 'body-text', App.preview(m)));
     }
     bubble.className += m.image ? ' hasphoto' : m.audio ? ' hasvoice' : '';
     var meta = el('small', 'meta');
     meta.appendChild(document.createTextNode((m.edited && !m.deleted ? t('edited') + ' · ' : '') + App.clockText(m.time)));
-    if (m.mine && !m.call && !m.deleted) {
-      var tick = el('span', 'tick ' + m.status);
-      tick.appendChild(App.icon(m.status === 'delivered' ? 'checks' : m.status === 'sent' ? 'check' : 'clock'));
-      tick.setAttribute('role', 'img');
-      tick.setAttribute('aria-label', t(m.status));
-      tick.title = t(m.status);
-      meta.appendChild(tick);
-    }
-    bubble.appendChild(meta);
+    if (m.mine && !m.call && !m.deleted) meta.appendChild(App.ticks(m));
+    (words || bubble).appendChild(meta);
     var r = m.reactions;
     if (r && (r.me || r.them)) {
       var chip = el('div', 'reaction', (r.them || '') + (r.me && r.me !== r.them ? r.me : '') + (r.me && r.me === r.them ? ' 2' : ''));
@@ -488,7 +483,7 @@
     list.appendChild(about);
     var day = '', mine = null;
     chat.messages.forEach(function (m) {
-      var date = App.dateText(m.time);
+      var date = App.dayLabel(m.time);
       if (date !== day) { day = date; mine = null; list.appendChild(el('div', 'day', date)); }
       var line = bubbleFor(id, chat, m);
       if (mine !== m.mine) line.className += ' first';

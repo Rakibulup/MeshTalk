@@ -57,17 +57,35 @@
     return new Promise(function (resolve) {
       (waiting[id] = waiting[id] || []).push(resolve);
       serverSend({ t: 'who', id: id });
-      setTimeout(function () { resolve(peers[id] || null); }, 8000);
+      setTimeout(function () { if (!doubted[id]) resolve(peers[id] || null); }, 8000);
     });
+  }
+  var doubted = {};   // id -> waiting for the user to decide about a changed key
+  function answer(id) {
+    (waiting[id] || []).forEach(function (resolve) { resolve(peers[id] || null); });
+    delete waiting[id];
+  }
+  function keep(m) {
+    peers[m.id] = { pub: m.pub, name: m.name || m.id };
+    App.store('peerKeys', peers);
   }
   function learn(m) {
     var old = peers[m.id];
-    if (m.pub && (!old || old.pub === m.pub || window.confirm((m.name || m.id) + ': ' + t('keyChanged')))) {
-      peers[m.id] = { pub: m.pub, name: m.name || m.id };
-      App.store('peerKeys', peers);
+    if (doubted[m.id]) return;
+    if (m.pub && old && old.pub !== m.pub) {
+      doubted[m.id] = true;
+      var name = m.name || m.id;
+      if (window.Android && !App.visible()) window.Android.notifyMessage(m.id, name, t('keyChanged'), '');
+      App.ask(name + ': ' + t('keyChanged'), t('trust')).then(function (yes) {
+        delete doubted[m.id];
+        if (yes) keep(m);
+        answer(m.id);
+        window.Msg.flush();
+      });
+      return;
     }
-    (waiting[m.id] || []).forEach(function (resolve) { resolve(peers[m.id] || null); });
-    delete waiting[m.id];
+    if (m.pub) keep(m);
+    answer(m.id);
   }
 
   function seal(to, object) {

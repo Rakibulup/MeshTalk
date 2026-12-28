@@ -100,7 +100,7 @@
   function push(chatId, message) {
     App.chats()[chatId].messages.push(message);
     sound('out');
-    window.Chat.bottom();   // always show what was just sent
+    if (App.openId() === chatId) window.Chat.bottom();   // always show what was just sent
     changed();
     sharePhoto(chatId);
   }
@@ -277,11 +277,11 @@
 
   // ---- receiving ----
   function announce(from, chat, message) {
-    if (App.openId() !== from || document.hidden) chat.unread++;
+    if (App.openId() !== from || !App.visible()) chat.unread++;
     if (App.openId() !== from) App.toast(App.chatName(chat) + ': ' + App.preview(message).slice(0, 60));
     window.Chat.typing(from, 'stop');
-    sound('in');
-    if (window.Android) window.Android.notifyMessage(App.chatName(chat), App.preview(message));
+    if (App.visible()) sound('in');   // otherwise the notification makes the sound
+    if (window.Android) window.Android.notifyMessage(from, App.chatName(chat), App.preview(message), chat.photo || '');
     changed();
   }
   function arrived(from, data, extra) {
