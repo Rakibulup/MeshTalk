@@ -290,7 +290,7 @@
     }
     if (c.remoteView) screen.appendChild(c.remoteView);       // also plays the sound in voice calls
     if (c.localView && c.video) screen.appendChild(c.localView);
-    App.add(screen, App.el('div', 'brand', 'MeshTalk'), App.add(App.el('div', 'face'), App.avatar(c.name)),
+    App.add(screen, App.el('div', 'brand', App.t('appName')), App.add(App.el('div', 'face'), App.avatar(c.name)),
       App.el('div', 'who', c.name), status, controls);
     [c.remoteView, c.localView].forEach(function (v) { if (v && v.play && v.parentNode) { var p = v.play(); if (p) p.catch(function () {}); } });
     if (c.state === 'active') {

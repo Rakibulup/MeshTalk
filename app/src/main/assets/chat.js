@@ -315,11 +315,10 @@
   var THEMES = ['teal', 'blue', 'violet', 'pink', 'orange', 'green', 'slate'];
   var walls = {};   // chat id -> picture address, '' when it has none
 
-  function dress(id, chat, body, area) {
+  function dress(id, chat, body, area, top) {
     var theme = chat.theme || {};
     var name = THEMES.indexOf(theme.c) >= 0 ? theme.c : 'teal';
-    body.className += ' theme-' + name;
-    area.className += ' theme-' + name;
+    [body, area, top].forEach(function (part) { part.className += ' theme-' + name; });
     if (!theme.wall) return;
     var layer = el('div', 'wall');
     layer.style.opacity = (theme.clear || 45) / 100;
@@ -342,12 +341,19 @@
       input.parentNode.removeChild(input);
       if (!file) return;
       shrink(file).then(function (made) {
-        walls[id] = 'data:image/jpeg;base64,' + made.data;
-        return window.Msg.setWall(id, walls[id]);
-      }).then(done).catch(function () { App.toast(t('photoFail')); });
+        return setWall(id, 'data:image/jpeg;base64,' + made.data).then(function () {
+          done();
+          return window.Msg.sendWall(id, { mime: 'image/jpeg', data: made.data });
+        });
+      }).catch(function () { App.toast(t('photoFail')); });
     };
     document.body.appendChild(input);
     input.click();
+  }
+
+  function setWall(id, data) {
+    walls[id] = data;
+    return window.Msg.setWall(id, data);
   }
 
   function themeSheet(id) {
@@ -356,7 +362,9 @@
     function keep(changes) {
       chat.theme = chat.theme || {};
       Object.keys(changes).forEach(function (k) { chat.theme[k] = changes[k]; });
+      chat.theme.at = Date.now();
       App.saveChats();
+      window.Msg.sendTheme(id);
       App.render();
     }
     App.sheet(function (panel, close) {
@@ -371,7 +379,7 @@
         swatches.appendChild(choice);
       });
       add(panel, el('h2', '', t('chatTheme')), el('p', 'muted', t('themeLocal')), swatches, el('h3', '', t('wallpaper')),
-        App.button('btn wide', t('chooseWall'), function () { pickWall(id, function () { keep({ wall: true }); themeSheet(id); }); }));
+        App.button('btn wide', t('chooseWall'), function () { pickWall(id, function () { keep({ wall: true, wallAt: Date.now() }); themeSheet(id); }); }));
       if (theme.wall) {
         var range = el('input', 'range');
         range.type = 'range';
@@ -385,9 +393,8 @@
         };
         range.onchange = function () { keep({ clear: Number(range.value) }); };
         add(panel, el('p', 'muted', t('clarity')), range, App.button('btn ghost wide', t('removeWall'), function () {
-          walls[id] = '';
-          window.Msg.setWall(id, '');
-          keep({ wall: false });
+          setWall(id, '');
+          keep({ wall: false, wallAt: Date.now() });
           themeSheet(id);
         }));
       }
@@ -660,7 +667,7 @@
 
     var area = composer(id);
     var body = add(el('div', 'chatbody'), list, down);
-    dress(id, chat, body, area);
+    dress(id, chat, body, area, top);
     add(view, top, body, area);
     var input = App.byId('input');
     if (input) {
@@ -670,6 +677,7 @@
       if (focused) input.focus();
     }
     indicator();
+    if (App.visible()) window.Msg.readUp(id);
     var keep = !jump && oldScroll && oldScroll.cls === 'msgs' && !oldScroll.end;
     jump = false;
     list.scrollTop = keep ? oldScroll.top : list.scrollHeight;
@@ -682,5 +690,5 @@
     if (list && stick) list.scrollTop = list.scrollHeight;
   });
 
-  window.Chat = { render: render, themeSheet: themeSheet, view: view, bottom: function () { jump = true; }, reset: reset, back: back, typing: typing, media: media, call: call };
+  window.Chat = { render: render, themeSheet: themeSheet, wall: setWall, view: view, bottom: function () { jump = true; }, reset: reset, back: back, typing: typing, media: media, call: call };
 })();

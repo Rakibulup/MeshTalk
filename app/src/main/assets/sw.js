@@ -6,7 +6,7 @@ self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim(
 self.addEventListener('push', function (e) {
   e.waitUntil(self.clients.matchAll({ type: 'window' }).then(function (list) {
     if (list.some(function (c) { return c.visibilityState === 'visible'; })) return;
-    return self.registration.showNotification('MeshTalk', {
+    return self.registration.showNotification('Kothajal', {
       body: 'নতুন মেসেজ বা কল · New message or call', icon: 'icon-192.png', tag: 'meshtalk', renotify: true
     });
   }));

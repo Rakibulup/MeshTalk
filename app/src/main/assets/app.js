@@ -11,29 +11,30 @@
       getApp: 'অ্যান্ড্রয়েড অ্যাপ নামান', reaching: 'ফোনটি খোঁজা হচ্ছে...', unreachable: 'ফোনটি কাছে পাওয়া যায়নি', notNearby: 'এই আইডির সাথে কাছাকাছি পেয়ার করা নেই',
       background: 'ব্যাকগ্রাউন্ডে চালু রাখুন', backgroundHelp: 'কল ও মেসেজ সময়মতো পেতে অনুমতি দিন',
       connect: 'যুক্ত করুন', connecting: 'যুক্ত হচ্ছে...', open: 'চ্যাট', pair: 'পেয়ার করুন', relayPeer: 'রিলে ফোন', online: 'সংযুক্ত',
-      write: 'মেসেজ লিখুন...', send: 'পাঠান', sending: 'যাচ্ছে', sent: 'পাঠানো হয়েছে', queued: 'অপেক্ষায়', delivered: 'পৌঁছেছে', failed: 'যায়নি',
+      write: 'মেসেজ লিখুন...', send: 'পাঠান', sending: 'যাচ্ছে', sent: 'পাঠানো হয়েছে', queued: 'অপেক্ষায়', delivered: 'পৌঁছেছে', seen: 'দেখেছেন', failed: 'যায়নি',
       relay: 'অন্য ফোন হয়ে যাবে', viaNet: 'ইন্টারনেটে',
-      newChat: 'আইডি দিয়ে নতুন চ্যাট', newChatHelp: 'বন্ধুর MeshTalk আইডি লিখুন', add: 'চ্যাট শুরু করুন', badId: 'আইডি ঠিক নয় (যেমন MT-1A2B3C)',
+      newChat: 'আইডি দিয়ে নতুন চ্যাট', newChatHelp: 'বন্ধুর কথাজাল আইডি লিখুন', add: 'চ্যাট শুরু করুন', badId: 'আইডি ঠিক নয় (যেমন MT-1A2B3C)',
       call: 'অডিও কল', calling: 'কল যাচ্ছে...', incoming: 'ভয়েস কল আসছে', incomingVideo: 'ভিডিও কল আসছে', end: 'কল কাটুন',
       speaker: 'স্পিকার', mute: 'মিউট', muted: 'মিউট করা', video: 'ভিডিও কল', camera: 'ক্যামেরা', flip: 'ঘুরান',
       voiceCall: 'ভয়েস কল', missed: 'মিসড কল', noAnswer: 'কল ধরেনি', mic: 'মাইক্রোফোনের অনুমতি দেওয়া হয়নি।',
       request: 'সংযোগের অনুরোধ', compare: 'দুই ফোনে একই কোড দেখা যাচ্ছে কি না মিলিয়ে নিন।', accept: 'গ্রহণ', reject: 'বাতিল',
       yourName: 'আপনার নাম', save: 'সংরক্ষণ', saved: 'সংরক্ষিত হয়েছে', theme: 'থিম', system: 'সিস্টেম', light: 'লাইট', dark: 'ডার্ক', language: 'ভাষা',
-      id: 'ডিভাইস আইডি', copyShare: 'আইডি শেয়ার করুন', shareText: 'MeshTalk-এ আমার আইডি:',
+      id: 'ডিভাইস আইডি', copyShare: 'আইডি শেয়ার করুন', shareText: 'কথাজালে আমার আইডি:',
       secConnect: 'সংযোগ', secLook: 'চেহারা', secData: 'ডেটা ও তথ্য',
-      auto: 'নিজে থেকে যুক্ত হবে', autoHelp: 'পেয়ার করা ফোন কাছে এলে',
+      auto: 'নিজে থেকে যুক্ত হবে', autoHelp: 'চালু করলে অ্যাপ নিজে থেকেই পেয়ার করা ফোন খুঁজবে',
       relayMode: 'রিলে মোড (পাল্লা বাড়ান)', relayHelp: 'প্রস্তাবিত: চালু রাখুন, আপনার ও অন্যদের মেসেজ আরও দূরে পৌঁছাবে',
       sounds: 'মেসেজের শব্দ', soundsHelp: 'পাঠানো ও আসার সময়',
       internet: 'ইন্টারনেট মোড', server: 'সার্ভারের ঠিকানা (খালি = অ্যাপের নিজেরটা)', accessKey: 'ACCESS_KEY (না থাকলে খালি)', connectNet: 'সংযোগ করুন', netOn: 'সংযুক্ত', netOff: 'চালু নয়',
-      clear: 'সব চ্যাট মুছুন', confirmClear: 'সব মেসেজ মুছে যাবে।', about: 'সম্পর্কে', encrypted: 'মেসেজ end-to-end এনক্রিপ্টেড',
+      clear: 'সব চ্যাট মুছুন', confirmClear: 'সব মেসেজ মুছে যাবে।', about: 'অ্যাপ সম্পর্কে', encrypted: 'মেসেজ end-to-end এনক্রিপ্টেড',
       profile: 'প্রোফাইল', message: 'মেসেজ', nickname: 'ডাকনাম বদলান', safety: 'নিরাপত্তা কোড', safetyHelp: 'দুই ফোনে একই হলে মাঝে কেউ নেই।', noKey: 'এখনো পাওয়া যায়নি',
       status: 'অবস্থা', firstChat: 'প্রথম কথা', messagesCount: 'মেসেজ', voiceCount: 'ভয়েস মেসেজ', paired: 'পেয়ার করা আছে', notPaired: 'পেয়ার করা নেই',
       forget: 'পেয়ারিং ও চ্যাট মুছুন', confirmForget: 'এই ফোনের পেয়ারিং ও চ্যাট মুছে যাবে।',
       reply: 'রিপ্লাই', copy: 'কপি', edit: 'এডিট', delMe: 'আমার থেকে মুছুন', delAll: 'সবার থেকে মুছুন', deleted: 'মেসেজটি মুছে ফেলা হয়েছে', edited: 'এডিট করা',
       editing: 'মেসেজ এডিট করছেন', you: 'আপনি', copied: 'কপি হয়েছে',
-      contacts: 'সেভ করা কন্টাক্ট', active: 'অ্যাক্টিভ', justNow: 'এইমাত্র অ্যাক্টিভ ছিলেন', minAgo: ' মিনিট আগে অ্যাক্টিভ', hourAgo: ' ঘণ্টা আগে অ্যাক্টিভ', lastSeen: 'শেষ দেখা ',
+      contacts: 'সেভ করা কন্টাক্ট', appName: 'কথাজাল', version: 'ভার্সন', madeBy: 'তৈরি করেছেন রাকিবুল (তন্ময়)',
+      aboutText: 'ইন্টারনেট থাকুক বা না থাকুক, কথা চলবে। কাছের ফোনের সাথে সরাসরি, দূরের মানুষের সাথে ইন্টারনেটে মেসেজ, ছবি, ভয়েস, অডিও ও ভিডিও কল।', active: 'অ্যাক্টিভ', justNow: 'এইমাত্র অ্যাক্টিভ ছিলেন', minAgo: ' মিনিট আগে অ্যাক্টিভ', hourAgo: ' ঘণ্টা আগে অ্যাক্টিভ', lastSeen: 'শেষ দেখা ',
       showSeen: 'অ্যাক্টিভ অবস্থা দেখান', showSeenHelp: 'বন্ধ করলে কেউ আপনাকে অ্যাক্টিভ বা শেষ দেখা দেখবে না',
-      chatTheme: 'চ্যাট থিম', wallpaper: 'ব্যাকগ্রাউন্ড ছবি', chooseWall: 'ছবি বাছুন', removeWall: 'ছবি সরান', clarity: 'ছবি কতটা স্পষ্ট', themeLocal: 'থিম শুধু আপনার ফোনে দেখা যাবে', done: 'হয়ে গেছে', lite: 'সাধারণ মান', busy: 'উনি এখন অন্য কলে আছেন।', today: 'আজ', yesterday: 'গতকাল', cancel: 'বাতিল', ok: 'ঠিক আছে', yesDelete: 'মুছে ফেলুন', trust: 'বিশ্বাস করুন', profilePhoto: 'প্রোফাইল ছবি', choosePhoto: 'নতুন ছবি বাছুন', removePhoto: 'ছবি সরিয়ে দিন', toBottom: 'নিচে যান',
+      chatTheme: 'চ্যাট থিম', wallpaper: 'ব্যাকগ্রাউন্ড ছবি', chooseWall: 'ছবি বাছুন', removeWall: 'ছবি সরান', clarity: 'ছবি কতটা স্পষ্ট', themeLocal: 'থিম ও ছবি দুজনের ফোনেই দেখা যাবে', themeChanged: ' চ্যাট থিম বদলেছেন', done: 'হয়ে গেছে', lite: 'সাধারণ মান', busy: 'উনি এখন অন্য কলে আছেন।', today: 'আজ', yesterday: 'গতকাল', cancel: 'বাতিল', ok: 'ঠিক আছে', yesDelete: 'মুছে ফেলুন', trust: 'বিশ্বাস করুন', profilePhoto: 'প্রোফাইল ছবি', choosePhoto: 'নতুন ছবি বাছুন', removePhoto: 'ছবি সরিয়ে দিন', toBottom: 'নিচে যান',
       photo: 'ছবি', photoFail: 'ছবিটি পাঠানো যায়নি।', download: 'ফোনে সেভ করুন', saved2: 'গ্যালারিতে সেভ হয়েছে', voice: 'ভয়েস মেসেজ', recording: 'রেকর্ড হচ্ছে', isTyping: 'লিখছেন...', isRecording: 'ভয়েস রেকর্ড করছেন...', voiceFail: 'ভয়েস রেকর্ড করা যায়নি।',
       connectFailed: 'সংযোগ হয়নি।', noApp: 'এই পেজ শুধু Android অ্যাপের ভেতরে কাজ করে।',
       permission: 'অনুমতি দেওয়া হয়নি। ফোনের Settings থেকে অ্যাপের অনুমতি চালু করুন।',
@@ -53,17 +54,17 @@
       getApp: 'Get the Android app', reaching: 'Looking for the phone...', unreachable: 'That phone is not nearby', notNearby: 'Not paired with this ID nearby',
       background: 'Keep running in background', backgroundHelp: 'Allow this so calls and messages arrive on time',
       connect: 'Connect', connecting: 'Connecting...', open: 'Chat', pair: 'Pair', relayPeer: 'Relay phone', online: 'Connected',
-      write: 'Write a message...', send: 'Send', sending: 'Sending', sent: 'Sent', queued: 'Waiting', delivered: 'Delivered', failed: 'Not sent',
+      write: 'Write a message...', send: 'Send', sending: 'Sending', sent: 'Sent', queued: 'Waiting', delivered: 'Delivered', seen: 'Seen', failed: 'Not sent',
       relay: 'Goes through other phones', viaNet: 'On the internet',
-      newChat: 'New chat by ID', newChatHelp: 'Enter your friend\'s MeshTalk ID', add: 'Start chat', badId: 'Invalid ID (like MT-1A2B3C)',
+      newChat: 'New chat by ID', newChatHelp: 'Enter your friend\'s Kothajal ID', add: 'Start chat', badId: 'Invalid ID (like MT-1A2B3C)',
       call: 'Voice call', calling: 'Calling...', incoming: 'Incoming voice call', incomingVideo: 'Incoming video call', end: 'End call',
       speaker: 'Speaker', mute: 'Mute', muted: 'Muted', video: 'Video call', camera: 'Camera', flip: 'Flip',
       voiceCall: 'Voice call', missed: 'Missed call', noAnswer: 'No answer', mic: 'Microphone permission denied.',
       request: 'Connection request', compare: 'Check that both phones show the same code.', accept: 'Accept', reject: 'Reject',
       yourName: 'Your name', save: 'Save', saved: 'Saved', theme: 'Theme', system: 'System', light: 'Light', dark: 'Dark', language: 'Language',
-      id: 'Device ID', copyShare: 'Share my ID', shareText: 'My MeshTalk ID:',
+      id: 'Device ID', copyShare: 'Share my ID', shareText: 'My Kothajal ID:',
       secConnect: 'Connection', secLook: 'Appearance', secData: 'Data and info',
-      auto: 'Connect automatically', autoHelp: 'When a paired phone is near',
+      auto: 'Connect automatically', autoHelp: 'When on, the app searches for paired phones by itself',
       relayMode: 'Relay mode (longer range)', relayHelp: 'Recommended: keep it on so your messages and others reach farther',
       sounds: 'Message sounds', soundsHelp: 'On send and receive',
       internet: 'Internet mode', server: 'Server address (empty = built-in)', accessKey: 'ACCESS_KEY (if any)', connectNet: 'Connect', netOn: 'Connected', netOff: 'Off',
@@ -73,9 +74,10 @@
       forget: 'Delete pairing and chat', confirmForget: 'This pairing and chat will be deleted.',
       reply: 'Reply', copy: 'Copy', edit: 'Edit', delMe: 'Delete for me', delAll: 'Delete for everyone', deleted: 'This message was deleted', edited: 'edited',
       editing: 'Editing message', you: 'You', copied: 'Copied',
-      contacts: 'Saved contacts', active: 'Active now', justNow: 'Active just now', minAgo: ' min ago', hourAgo: ' h ago', lastSeen: 'Last seen ',
+      contacts: 'Saved contacts', appName: 'Kothajal', version: 'Version', madeBy: 'Made by Rakibul (Tanmoy)',
+      aboutText: 'Talk with or without the internet: directly with phones nearby, and over the internet with people far away. Messages, photos, voice, audio and video calls.', active: 'Active now', justNow: 'Active just now', minAgo: ' min ago', hourAgo: ' h ago', lastSeen: 'Last seen ',
       showSeen: 'Show when I am active', showSeenHelp: 'When off, nobody sees you as active or your last seen',
-      chatTheme: 'Chat theme', wallpaper: 'Background picture', chooseWall: 'Choose a picture', removeWall: 'Remove picture', clarity: 'How clearly it shows', themeLocal: 'The theme shows only on your phone', done: 'Done', lite: 'basic quality', busy: 'The other person is on another call.', today: 'Today', yesterday: 'Yesterday', cancel: 'Cancel', ok: 'OK', yesDelete: 'Delete', trust: 'Trust', profilePhoto: 'Profile photo', choosePhoto: 'Choose a new photo', removePhoto: 'Remove photo', toBottom: 'Go to bottom',
+      chatTheme: 'Chat theme', wallpaper: 'Background picture', chooseWall: 'Choose a picture', removeWall: 'Remove picture', clarity: 'How clearly it shows', themeLocal: 'The theme and picture show on both phones', themeChanged: ' changed the chat theme', done: 'Done', lite: 'basic quality', busy: 'The other person is on another call.', today: 'Today', yesterday: 'Yesterday', cancel: 'Cancel', ok: 'OK', yesDelete: 'Delete', trust: 'Trust', profilePhoto: 'Profile photo', choosePhoto: 'Choose a new photo', removePhoto: 'Remove photo', toBottom: 'Go to bottom',
       photo: 'Photo', photoFail: 'Could not send the photo.', download: 'Save to phone', saved2: 'Saved to gallery', voice: 'Voice message', recording: 'Recording', isTyping: 'typing...', isRecording: 'recording voice...', voiceFail: 'Could not record voice.',
       connectFailed: 'Connection failed.', noApp: 'This page only works inside the Android app.',
       permission: 'Permission denied. Enable it in the phone Settings.',
@@ -127,7 +129,7 @@
   var chats = load('chats', {});   // deviceId -> {name, nick, unread, messages: []}
   var peers = {};                  // endpointId -> {id, name, state}
   var requests = [];
-  var prefs = { auto: true, relay: false };
+  var prefs = { auto: false, relay: false };
   var tab = 'home', openId = null, profileId = null, searching = false, toastTimer, clock = null;
   var call = { state: 'idle', name: '' }, nightMode = false, netOpen = false, shown = false;
 
@@ -236,7 +238,7 @@
   function listTime(time) { return sameDay(new Date(time), new Date()) ? clockText(time) : dayLabel(time, true); }
   function ticks(m) {
     var tick = el('span', 'tick ' + m.status);
-    tick.appendChild(icon(m.status === 'delivered' ? 'checks' : m.status === 'sent' ? 'check' : 'clock'));
+    tick.appendChild(icon(m.status === 'seen' ? 'checks' : m.status === 'sent' || m.status === 'delivered' ? 'check' : 'clock'));
     tick.setAttribute('role', 'img');
     tick.setAttribute('aria-label', t(m.status));
     tick.title = t(m.status);
@@ -259,6 +261,8 @@
     if (minutes < 24 * 60) return Math.floor(minutes / 60) + t('hourAgo');
     return t('lastSeen') + dayLabel(s.at, true) + ', ' + clockText(s.at);
   }
+
+  document.addEventListener('visibilitychange', function () { if (window.WEB && !document.hidden && openId) refresh(); });
 
   function native(method) {
     if (!window.Android) { toast(t('noApp')); return false; }
@@ -535,9 +539,22 @@
     native('share', t('shareText') + ' ' + me.id + (site ? '\n' + site : ''));
   }
 
+  var VERSION = '0.15';
+  // the name in two colours, in the language of the app
+  function appWord() {
+    var en = me.lang === 'en';
+    return add(el('span', 'word'), el('b', '', en ? 'Kotha' : 'কথা'), document.createTextNode(en ? 'jal' : 'জাল'));
+  }
+  function aboutSheet() {
+    sheet(function (panel, close) {
+      add(panel, add(el('div', 'about'), logo(), appWord(), el('p', 'muted', t('version') + ' ' + VERSION), el('p', '', t('aboutText')),
+        el('p', 'muted', t('encrypted')), el('p', 'maker', t('madeBy')), button('btn wide', t('done'), close)));
+    });
+  }
+
   var screens = {
     home: function (page) {
-      var word = add(el('div', 'wordmark'), add(el('span', 'word'), el('b', '', 'Mesh'), document.createTextNode('Talk')), logo());
+      var word = add(el('div', 'wordmark'), appWord(), logo());
       add(page, header(word, iconButton('round', 'compose', t('newChat'), newChatSheet)),
         add(el('div', 'body'), el('h3', '', t('recent')), chatList('')));
     },
@@ -612,9 +629,9 @@
           })
         ]),
         group(t('secData'), [
-          window.WEB && setting('share', '#12b8a6', t('getApp'), 'MeshTalk.apk', chevron(), function () { location.href = 'MeshTalk.apk'; }),
+          window.WEB && setting('share', '#12b8a6', t('getApp'), 'Kothajal.apk', chevron(), function () { location.href = 'Kothajal.apk'; }),
           setting('user', '#64748b', t('id'), me.id, chevron(), share),
-          setting('lock', '#2ebd6b', t('about'), 'MeshTalk 0.14 · ' + t('encrypted')),
+          setting('lock', '#2ebd6b', t('about'), '', chevron(), aboutSheet),
           setting('trash', '#e5484d', t('clear'), '', chevron(), function () {
             ask(t('confirmClear'), t('yesDelete'), true).then(function (sure) {
               if (!sure) return;
@@ -783,7 +800,7 @@
         clock = setInterval(tick, 1000);
       }
     }
-    add(screen, el('div', 'brand', 'MeshTalk'), face, el('div', 'who', call.name), status, controls);
+    add(screen, el('div', 'brand', t('appName')), face, el('div', 'who', call.name), status, controls);
   }
 
   function showDialog() {
@@ -818,7 +835,7 @@
     switch (e.type) {
       case 'state':
         searching = e.searching;
-        prefs.auto = e.auto !== false;
+        prefs.auto = e.auto === true;
         prefs.relay = !!e.relay;
         peers = {};
         requests = [];
@@ -846,6 +863,7 @@
         if (chats[e.id]) {
           chats[e.id].unread = 0;
           window.Msg.sendText(e.id, String(e.text).slice(0, 2000));
+          window.Msg.readUp(e.id);
         }
         return;
       case 'started': searching = true; break;

@@ -88,12 +88,13 @@ jobs:
       - name: Publish a release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "build-$GITHUB_RUN_NUMBER" MeshTalk.apk --title "MeshTalk build $GITHUB_RUN_NUMBER" --notes "Android APK"
+        run: gh release create "build-$GITHUB_RUN_NUMBER" MeshTalk.apk --title "Kothajal build $GITHUB_RUN_NUMBER" --notes "Android APK"
 
       - name: Deploy the server, web app and download link
         if: env.CLOUDFLARE_API_TOKEN != ''
         run: |
           cp MeshTalk.apk app/src/main/assets/MeshTalk.apk
+          cp MeshTalk.apk app/src/main/assets/Kothajal.apk
           npx --yes wrangler@4 deploy
           if [ -n "$FCM_SERVICE_ACCOUNT" ]; then
             printf '%s' "$FCM_SERVICE_ACCOUNT" | npx --yes wrangler@4 secret put FCM_SERVICE_ACCOUNT
@@ -101,5 +102,5 @@ jobs:
           {
             echo "### MeshTalk is online"
             echo "Web: $SERVER_URL"
-            echo "APK: $SERVER_URL/MeshTalk.apk"
+            echo "APK: $SERVER_URL/Kothajal.apk"
           } >> "$GITHUB_STEP_SUMMARY"

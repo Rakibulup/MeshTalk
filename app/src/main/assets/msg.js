@@ -187,7 +187,7 @@
     return idb('audio', 'get', entry.ref).then(function (clip) {
       if (!clip) return null;
       var p = entry.part;
-      return { k: p.kind || 'voice', id: entry.ref, i: p.i, n: p.n, secs: p.seconds, w: p.w, h: p.h, mime: p.mime, reply: p.reply, name: App.me.name,
+      return { k: p.kind || 'voice', at: p.at, id: entry.ref, i: p.i, n: p.n, secs: p.seconds, w: p.w, h: p.h, mime: p.mime, reply: p.reply, name: App.me.name,
         d: clip.data.substr(p.i * CHUNK, CHUNK) };
     });
   }
@@ -195,11 +195,14 @@
   function drop(entry) {
     outbox = outbox.filter(function (x) { return x !== entry && x.id !== entry.id; });
     save();
+    if (entry.part && entry.part.kind === 'wall' && !outbox.some(function (x) { return x.ref === entry.ref; })) {
+      idb('audio', 'delete', entry.ref).catch(function () {});
+    }
   }
   function markSent(to, ref) {
     if (!ref || outbox.some(function (x) { return x.ref === ref && !x.meshed; })) return;
     var message = find(to, ref);
-    if (message && message.status !== 'delivered') { message.status = 'sent'; changed(); }
+    if (message && message.status !== 'delivered' && message.status !== 'seen') { message.status = 'sent'; changed(); }
   }
 
   function requestKey(to) {
@@ -268,7 +271,7 @@
   function status(e) {
     Object.keys(App.chats()).forEach(function (chatId) {
       var m = find(chatId, e.id);
-      if (!m || !m.mine || m.status === 'delivered' || (m.audio || m.image) && e.status !== 'delivered') return;
+      if (!m || !m.mine || m.status === 'delivered' || m.status === 'seen' || (m.audio || m.image) && e.status !== 'delivered') return;
       if (m.status === 'sent' && e.status === 'queued') return;
       m.status = e.status;
       App.saveChats();
@@ -286,7 +289,7 @@
   }
   function arrived(from, data, extra) {
     var chat = App.chatFor({ id: from, name: String(data.name || from).slice(0, 30) });
-    var message = { id: data.id, mine: false, time: Date.now(), status: 'sent', text: '' };
+    var message = { id: data.id, mine: false, time: Date.now(), status: 'sent', text: '', unseen: true };
     for (var key in extra) message[key] = extra[key];
     var r = data.reply;
     if (r && typeof r.text === 'string') message.reply = { id: String(r.id), text: r.text.slice(0, 120), fromMe: !r.mine,
@@ -296,6 +299,73 @@
     control(from, { k: 'receipt', id: data.id });
     sharePhoto(from);
   }
+  // Tell the sender which messages have now been in front of the user.
+  function readUp(chatId) {
+    var chat = App.chats()[chatId];
+    if (!chat) return;
+    var ids = [];
+    chat.messages.forEach(function (m) { if (m.unseen) { delete m.unseen; ids.push(m.id); } });
+    if (!ids.length) return;
+    App.saveChats();
+    for (var i = 0; i < ids.length; i += 100) control(chatId, { k: 'read', ids: ids.slice(i, i + 100) });
+  }
+  function wasRead(from, ids) {
+    if (!Array.isArray(ids)) return;
+    var any = false;
+    ids.slice(0, 100).forEach(function (id) {
+      var m = find(from, id);
+      if (m && m.mine && m.status !== 'seen') { m.status = 'seen'; any = true; }
+      outbox = outbox.filter(function (x) { return x.ref !== id; });
+    });
+    save();
+    if (any) changed();
+  }
+
+  // ---- the look of a chat is the same on both phones; the newest change wins ----
+  function when(value) { return Math.min(Number(value) || 0, Date.now() + 60000); }
+  function sendTheme(to) {
+    var look = (App.chats()[to] || {}).theme;
+    if (!look) return;
+    outbox = outbox.filter(function (x) { return !(x.to === to && x.data && x.data.k === 'theme'); });
+    control(to, { k: 'theme', at: look.at, c: look.c || 'teal', clear: look.clear || 45, wall: look.wall ? look.wallAt || look.at : 0 });
+  }
+  function sendWall(to, picture) {   // picture: { mime, data }, cut into pieces like a photo
+    var look = App.chats()[to].theme, id = newId();
+    outbox = outbox.filter(function (x) { return !(x.to === to && x.part && x.part.kind === 'wall'); });
+    return idb('audio', 'put', picture, id).then(function () {
+      var n = Math.ceil(picture.data.length / CHUNK);
+      for (var i = 0; i < n; i++) {
+        queue(to, null, { id: i === n - 1 ? id : id + '~' + i, ref: id, part: { i: i, n: n, kind: 'wall', mime: picture.mime, at: look.wallAt } });
+      }
+      flush();
+    });
+  }
+  function themeArrived(from, data) {
+    var chat = App.chats()[from], at = when(data.at);
+    if (!chat) return;
+    var look = chat.theme = chat.theme || {};
+    if (at <= (look.at || 0)) return;
+    look.at = at;
+    look.c = String(data.c).slice(0, 12);
+    look.clear = Math.max(15, Math.min(Number(data.clear) || 45, 100));
+    if (!data.wall && at > (look.wallAt || 0)) {
+      look.wall = false;
+      look.wallAt = at;
+      window.Chat.wall(from, '');
+    }
+    App.toast(App.chatName(chat) + t('themeChanged'));
+    changed();
+  }
+  function wallArrived(from, data, whole) {
+    var chat = App.chatFor({ id: from, name: String(data.name || from).slice(0, 30) }), at = when(data.at);
+    var look = chat.theme = chat.theme || {};
+    if (at < (look.wallAt || 0) || !/^[A-Za-z0-9+\/=]+$/.test(whole)) return;
+    look.wall = true;
+    look.wallAt = at;
+    window.Chat.wall(from, 'data:image/jpeg;base64,' + whole);
+    changed();
+  }
+
   function ownedBy(from, id) { return typeof id === 'string' && id.indexOf(from + '-') === 0; }
 
   function side(n) { return Math.max(1, Math.min(Number(n) || 1, 4000)); }
@@ -308,6 +378,7 @@
       if (Object.keys(part.got).length < data.n) return idb('part', 'put', part, key);
       var whole = '';
       for (var i = 0; i < data.n; i++) whole += part.got[i];
+      if (data.k === 'wall') return idb('part', 'delete', key).then(function () { wallArrived(from, data, whole); });
       var photo = data.k === 'image';
       if (photo && !/^[A-Za-z0-9+\/=]+$/.test(whole)) return idb('part', 'delete', key);
       var mime = photo ? 'image/jpeg' : /^audio\/[\w.+-]+(;\s*codecs=[\w.]+)?$/.test(data.mime) ? data.mime : 'audio/webm';
@@ -321,7 +392,11 @@
   function incoming(from, data, age) {
     if (data.k === 'msg') {
       if (ownedBy(from, data.id) && typeof data.text === 'string' && !find(from, data.id)) arrived(from, data, { text: data.text.slice(0, 2000) });
-    } else if (data.k === 'voice' || data.k === 'image') {
+    } else if (data.k === 'read') {
+      wasRead(from, data.ids);
+    } else if (data.k === 'theme') {
+      themeArrived(from, data);
+    } else if (data.k === 'voice' || data.k === 'image' || data.k === 'wall') {
       if (ownedBy(from, data.id)) return voicePiece(from, data);
     } else if (data.k === 'call') {
       window.Rtc.signal(from, data, age, 'net');
@@ -334,7 +409,7 @@
       if (data.k === 'receipt') {
         outbox = outbox.filter(function (x) { return x.ref !== data.id; });
         save();
-        if (message && message.mine) { message.status = 'delivered'; changed(); }
+        if (message && message.mine && message.status !== 'seen') { message.status = 'delivered'; changed(); }
       } else if (message && data.k === 'edit' && !message.mine && !message.deleted && !message.audio && !message.image && !message.call && typeof data.text === 'string') {
         message.text = data.text.slice(0, 2000);
         message.edited = true;
@@ -374,7 +449,7 @@
 
   window.Msg = {
     sharePhoto: sharePhoto, sendText: sendText, sendVoice: sendVoice, sendImage: sendImage, edit: edit, remove: remove, react: react,
-    incoming: incoming, fromMesh: fromMesh, flush: flush, stored: stored, status: status, clearChat: clearChat,
+    incoming: incoming, readUp: readUp, sendTheme: sendTheme, sendWall: sendWall, fromMesh: fromMesh, flush: flush, stored: stored, status: status, clearChat: clearChat,
     netReset: function () { inflight = {}; },
     paired: function (id) { return !!Net.known(id); },
     audio: function (id) { return idb('audio', 'get', id); },

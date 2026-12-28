@@ -22,7 +22,7 @@ final class Gallery {
             values.put(MediaStore.MediaColumns.DISPLAY_NAME, "meshtalk-" + System.currentTimeMillis() + ".jpg");
             values.put(MediaStore.MediaColumns.MIME_TYPE, "image/jpeg");
             if (Build.VERSION.SDK_INT >= 29) {
-                values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/MeshTalk");
+                values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Kothajal");
             }
             Uri uri = context.getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
             if (uri == null) return false;

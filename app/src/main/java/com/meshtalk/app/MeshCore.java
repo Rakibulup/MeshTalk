@@ -167,7 +167,7 @@ class MeshCore implements NearbyManager.Listener, NetClient.Listener {
             JSONArray inbox = new JSONArray(prefs.getString("inbox", "[]"));
             prefs.edit().remove("inbox").apply();
             emit(json("state").put("searching", nearby.isSearching()).put("peers", list)
-                    .put("auto", prefs.getBoolean("auto", true)).put("relay", relayOn()));
+                    .put("auto", prefs.getBoolean("auto", false)).put("relay", relayOn()));
             emitVisible();
             for (int i = 0; i < inbox.length(); i++) emit(inbox.getJSONObject(i));
             emitCall(callState);
@@ -184,7 +184,7 @@ class MeshCore implements NearbyManager.Listener, NetClient.Listener {
     }
 
     private String myName() {
-        return prefs.getString("name", "MeshTalk");
+        return prefs.getString("name", "Kothajal");
     }
 
     // ---- connections ----
@@ -207,6 +207,8 @@ class MeshCore implements NearbyManager.Listener, NetClient.Listener {
             if (!quiet) reached(deviceId, video);
             return;
         }
+        // only opening a chat must not start a search, unless the user asked for that
+        if (quiet && !prefs.getBoolean("auto", false) && !relayOn()) return;
         if (key(deviceId).length == 0) {
             if (!quiet) onError("notNearby", null);
             return;
@@ -243,7 +245,7 @@ class MeshCore implements NearbyManager.Listener, NetClient.Listener {
 
     /** Reconnects to paired phones without any tap. */
     void reconnect(long millis) {
-        if (prefs.getBoolean("paused", false) || !prefs.getBoolean("auto", true)) return;
+        if (prefs.getBoolean("paused", false) || !prefs.getBoolean("auto", false) && !relayOn()) return;
         if ((!hasPairs() && !relayOn()) || !Radios.ready(context)) return;
         MeshService.start(context, false);
         nearby.advertise(advertisedName());
@@ -309,7 +311,7 @@ class MeshCore implements NearbyManager.Listener, NetClient.Listener {
     }
 
     boolean isRunning() {
-        return netEnabled() || nearby.isSearching() || connectedCount() > 0 || ((hasPairs() && prefs.getBoolean("auto", true) || relayOn()) && !prefs.getBoolean("paused", false));
+        return netEnabled() || nearby.isSearching() || connectedCount() > 0 || ((hasPairs() && prefs.getBoolean("auto", false) || relayOn()) && !prefs.getBoolean("paused", false));
     }
 
     void connect(String endpoint) {
@@ -442,7 +444,7 @@ class MeshCore implements NearbyManager.Listener, NetClient.Listener {
         if (!netEnabled() || kind == null) return;
         if (number > prefs.getLong("notified", 0) && !visible) {
             prefs.edit().putLong("notified", number).apply();
-            String title = name == null || name.isEmpty() ? "MeshTalk" : name;
+            String title = name == null || name.isEmpty() ? "Kothajal" : name;
             if (kind.equals("offer")) {
                 if (callState.equals("idle")) ring(title);
             } else if (ui == null) { // with the page running, it shows the message itself
@@ -474,7 +476,7 @@ class MeshCore implements NearbyManager.Listener, NetClient.Listener {
             long number = message.optLong("n");
             if (number <= prefs.getLong("notified", 0)) return;
             String name = message.optString("name", "");
-            if (name.isEmpty() || name.equals("null")) name = "MeshTalk";
+            if (name.isEmpty() || name.equals("null")) name = "Kothajal";
             if (kind.equals("msg")) {
                 notifier.message(name, bangla() ? "নতুন মেসেজ" : "New message");
             } else if (kind.equals("offer") && message.optLong("age") < 45_000) {

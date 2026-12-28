@@ -117,7 +117,7 @@ class Notifier {
         PendingIntent stop = PendingIntent.getService(context, 1,
                 new Intent(context, MeshService.class).setAction(MeshService.ACTION_STOP),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        return builder(CHANNEL_ONGOING, "MeshTalk", "সংযোগ চালু আছে · Connection is on")
+        return builder(CHANNEL_ONGOING, "Kothajal", "সংযোগ চালু আছে · Connection is on")
                 .setOngoing(true)
                 .addAction(R.drawable.ic_stat, "Stop", stop)
                 .build();
@@ -158,7 +158,7 @@ class Notifier {
         Thread_ thread = threads.get(chat);
         if (thread == null) {
             thread = new Thread_();
-            thread.title = "MeshTalk";
+            thread.title = "Kothajal";
             threads.put(chat, thread);
         }
         thread.add(text, true);
