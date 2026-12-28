@@ -223,10 +223,79 @@
     return !!open;
   }
 
-  function play(id) {
+  var BARS = 32, waves = {}, frame = 0, total = 0;
+
+  // The shape of a recording, read from its sound; an even pattern until that is done.
+  function waveOf(m) {
+    if (waves[m.id]) return waves[m.id];
+    var item = waves[m.id] = { bars: [], seconds: m.audio.seconds };
+    for (var i = 0; i < BARS; i++) item.bars.push(0.25 + (m.id.charCodeAt((i * 3) % m.id.length) * (i + 3) % 17) / 40);
+    var Context = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (!Context) return item;
+    window.Msg.audio(m.id).then(function (clip) {
+      if (!clip) return;
+      var bytes = atob(clip.data), data = new Uint8Array(bytes.length);
+      for (var i = 0; i < bytes.length; i++) data[i] = bytes.charCodeAt(i);
+      new Context(1, 1, 22050).decodeAudioData(data.buffer, function (sound) {
+        var samples = sound.getChannelData(0), size = Math.floor(samples.length / BARS), peaks = [], top = 0.01;
+        for (var b = 0; b < BARS; b++) {
+          var sum = 0;
+          for (var i = b * size; i < (b + 1) * size; i++) sum += samples[i] * samples[i];
+          peaks.push(Math.sqrt(sum / size));
+          top = Math.max(top, peaks[b]);
+        }
+        item.bars = peaks.map(function (v) { return Math.max(0.12, v / top); });
+        item.seconds = sound.duration;
+        var box = document.querySelector('[data-voice="' + m.id + '"]');
+        if (box) paint(box, m.id, item);
+      }, function () {});
+    }).catch(function () {});
+    return item;
+  }
+
+  // Heights, how far it has played, and the time still left.
+  function paint(box, id, item) {
+    var mine = playingId === id && player;
+    var length = mine && isFinite(player.duration) && player.duration > 0 ? player.duration : item.seconds;
+    var at = mine ? Math.min(player.currentTime, length) : 0;
+    var bars = box.querySelectorAll('.wave i'), done = length ? at / length * bars.length : 0;
+    for (var i = 0; i < bars.length; i++) {
+      bars[i].style.height = Math.round(4 + item.bars[i] * 22) + 'px';
+      bars[i].className = i < done ? 'done' : '';
+    }
+    box.querySelector('.left').textContent = App.duration(Math.max(0, Math.ceil(length - at - 0.05)));
+  }
+  function follow() {
+    cancelAnimationFrame(frame);
+    var box = document.querySelector('[data-voice="' + playingId + '"]');
+    if (box && waves[playingId]) paint(box, playingId, waves[playingId]);
+    if (player && !player.paused) frame = requestAnimationFrame(follow);
+  }
+
+  function voice(m) {
+    var item = waveOf(m), playing = playingId === m.id && player && !player.paused;
+    var wave = el('div', 'wave');
+    for (var i = 0; i < BARS; i++) wave.appendChild(el('i'));
+    wave.onclick = function (e) {   // jump to the touched place
+      var edge = wave.getBoundingClientRect();
+      play(m.id, Math.max(0, Math.min(1, (e.clientX - edge.left) / edge.width)));
+    };
+    var box = add(el('div', 'voice'), App.iconButton('playbtn', playing ? 'pause' : 'play', playing ? 'Pause' : 'Play', function () { play(m.id); }),
+      add(el('div', 'track'), wave, el('span', 'left')));
+    box.setAttribute('data-voice', m.id);
+    paint(box, m.id, item);
+    return box;
+  }
+
+  function play(id, from) {
+    var length = waves[id] ? waves[id].seconds : 0;
+    function seek() { if (from !== undefined && length) try { player.currentTime = from * length; } catch (e) {} }
     if (player && playingId === id) {
-      if (player.paused) player.play(); else player.pause();
+      if (from !== undefined) { seek(); if (player.paused) player.play(); }
+      else if (player.paused) player.play();
+      else player.pause();
       App.render();
+      follow();
       return;
     }
     if (player) player.pause();
@@ -235,8 +304,94 @@
       player = new Audio('data:' + clip.mime + ';base64,' + clip.data);
       playingId = id;
       player.onended = function () { player = null; playingId = null; App.render(); };
+      player.onloadedmetadata = seek;
       player.play();
       App.render();
+      follow();
+    });
+  }
+
+  // ---- a look of its own for each chat (kept on this phone) ----
+  var THEMES = ['teal', 'blue', 'violet', 'pink', 'orange', 'green', 'slate'];
+  var walls = {};   // chat id -> picture address, '' when it has none
+
+  function dress(id, chat, body, area) {
+    var theme = chat.theme || {};
+    var name = THEMES.indexOf(theme.c) >= 0 ? theme.c : 'teal';
+    body.className += ' theme-' + name;
+    area.className += ' theme-' + name;
+    if (!theme.wall) return;
+    var layer = el('div', 'wall');
+    layer.style.opacity = (theme.clear || 45) / 100;
+    body.insertBefore(layer, body.firstChild);
+    function show() { if (walls[id]) layer.style.backgroundImage = 'url(' + walls[id] + ')'; }
+    if (walls[id] !== undefined) show();
+    else window.Msg.wall(id).then(function (data) { walls[id] = data || ''; show(); }).catch(function () {});
+  }
+
+  function pickWall(id, done) {
+    if (!window.Android) { App.toast(t('noApp')); return; }
+    var old = App.byId('wallfile');
+    if (old) old.parentNode.removeChild(old);
+    var input = el('input', 'hidden');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.id = 'wallfile';
+    input.onchange = function () {
+      var file = input.files && input.files[0];
+      input.parentNode.removeChild(input);
+      if (!file) return;
+      shrink(file).then(function (made) {
+        walls[id] = 'data:image/jpeg;base64,' + made.data;
+        return window.Msg.setWall(id, walls[id]);
+      }).then(done).catch(function () { App.toast(t('photoFail')); });
+    };
+    document.body.appendChild(input);
+    input.click();
+  }
+
+  function themeSheet(id) {
+    var chat = App.chats()[id];
+    if (!chat) return;
+    function keep(changes) {
+      chat.theme = chat.theme || {};
+      Object.keys(changes).forEach(function (k) { chat.theme[k] = changes[k]; });
+      App.saveChats();
+      App.render();
+    }
+    App.sheet(function (panel, close) {
+      var theme = chat.theme || {};
+      var swatches = el('div', 'swatches');
+      THEMES.forEach(function (name) {
+        var choice = App.button('swatch theme-' + name + (name === (theme.c || 'teal') ? ' on' : ''), '', function () {
+          keep({ c: name });
+          themeSheet(id);
+        });
+        choice.setAttribute('aria-label', name);
+        swatches.appendChild(choice);
+      });
+      add(panel, el('h2', '', t('chatTheme')), el('p', 'muted', t('themeLocal')), swatches, el('h3', '', t('wallpaper')),
+        App.button('btn wide', t('chooseWall'), function () { pickWall(id, function () { keep({ wall: true }); themeSheet(id); }); }));
+      if (theme.wall) {
+        var range = el('input', 'range');
+        range.type = 'range';
+        range.min = 15;
+        range.max = 100;
+        range.value = theme.clear || 45;
+        range.setAttribute('aria-label', t('clarity'));
+        range.oninput = function () {
+          var layer = document.querySelector('.wall');
+          if (layer) layer.style.opacity = range.value / 100;
+        };
+        range.onchange = function () { keep({ clear: Number(range.value) }); };
+        add(panel, el('p', 'muted', t('clarity')), range, App.button('btn ghost wide', t('removeWall'), function () {
+          walls[id] = '';
+          window.Msg.setWall(id, '');
+          keep({ wall: false });
+          themeSheet(id);
+        }));
+      }
+      panel.appendChild(App.button('btn ghost wide', t('done'), close));
     });
   }
 
@@ -355,15 +510,7 @@
       };
       bubble.appendChild(picture);
     } else if (m.audio) {
-      var playing = playingId === m.id && player && !player.paused;
-      var wave = el('div', playing ? 'wave playing' : 'wave');
-      for (var i = 0; i < 18; i++) {
-        var bar = el('i');
-        bar.style.height = 6 + (m.id.charCodeAt((i * 3) % m.id.length) * (i + 3)) % 18 + 'px';
-        wave.appendChild(bar);
-      }
-      add(bubble, add(el('div', 'voice'), App.iconButton('playbtn', playing ? 'pause' : 'play', playing ? 'Pause' : 'Play', function () { play(m.id); }),
-        wave, el('span', '', App.duration(m.audio.seconds))));
+      add(bubble, voice(m));
     } else if (m.call && !m.deleted) {
       var mark = el('span', 'callmark' + (!m.call.answered && !m.mine ? ' missed' : ''));
       mark.appendChild(App.icon(m.call.video ? 'video' : 'phone'));
@@ -462,13 +609,13 @@
 
   function render(view, id, draft, focused, oldScroll) {
     var chat = App.chats()[id];
-    var online = !!App.endpointOf(id);
+    var online = !!App.endpointOf(id), active = App.isOnline(id);
     var reach = online || window.Net.ready() || !!(window.Android && window.Android.reach);
-    var normal = online ? t('online') : window.Net.ready() ? t('viaNet') : t('relay');
-    var status = el('div', 'muted', normal);
+    var normal = App.statusOf(id);
+    var status = el('div', active ? 'muted now' : 'muted', normal);
     status.id = 'peerStatus';
     status.setAttribute('data-normal', normal);
-    var who = add(el('div', 'who-row'), App.avatar(App.chatName(chat), online, chat.photo), add(el('div', 'grow'), el('div', 'title', App.chatName(chat)), status));
+    var who = add(el('div', 'who-row'), App.avatar(App.chatName(chat), active, chat.photo), add(el('div', 'grow'), el('div', 'title', App.chatName(chat)), status));
     who.onclick = function () { App.showProfile(id); };
     var videoButton = App.iconButton('round', 'video', t('video'), function () { call(id, true); });
     var callButton = App.iconButton('round', 'phone', t('call'), function () { call(id, false); });
@@ -512,7 +659,9 @@
     list.onscroll = place;
 
     var area = composer(id);
-    add(view, top, add(el('div', 'chatbody'), list, down), area);
+    var body = add(el('div', 'chatbody'), list, down);
+    dress(id, chat, body, area);
+    add(view, top, body, area);
     var input = App.byId('input');
     if (input) {
       input.value = preset !== null ? preset : draft || '';
@@ -533,5 +682,5 @@
     if (list && stick) list.scrollTop = list.scrollHeight;
   });
 
-  window.Chat = { render: render, view: view, bottom: function () { jump = true; }, reset: reset, back: back, typing: typing, media: media, call: call };
+  window.Chat = { render: render, themeSheet: themeSheet, view: view, bottom: function () { jump = true; }, reset: reset, back: back, typing: typing, media: media, call: call };
 })();

@@ -13,6 +13,7 @@ const KEEP_MS = 30 * 24 * 60 * 60 * 1000;
 const CALL_KEEP_MS = 60 * 1000;              // an old call must not ring later
 const PER_MINUTE = 900;                      // messages one device may send (a basic-quality call sends 240)
 const PUSH_WAIT_MS = 5000;                   // unconfirmed for this long: push as well
+const ACTIVE_MS = 75 * 1000;                 // an open app says so twice in this time
 const ID = /^MT-[0-9A-F]{4,8}$/;
 // Web push addresses must belong to a browser maker, so nobody can point the server elsewhere.
 const PUSH_HOSTS = /(^|\.)(fcm\.googleapis\.com|push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com)$/;
@@ -92,7 +93,49 @@ export class Hub extends DurableObject {
       }
     } else if (m.t === 'ice') {
       this.reply(ws, { t: 'ice', ice: await this.iceServers() });
+    } else if (m.t === 'presence') {
+      await this.presence(ws, me, !!m.on, !!m.hide);
+    } else if (m.t === 'seen' && Array.isArray(m.ids)) {
+      const list = {};
+      for (const id of m.ids.slice(0, 100)) if (typeof id === 'string' && ID.test(id)) list[id] = await this.lastSeen(id);
+      this.reply(ws, { t: 'seen', list });
     }
+  }
+
+  // ---- "active now" and "last seen". Kept beside the sockets, not in the database. ----
+
+  async presence(ws, id, on, hide) {
+    const state = ws.deserializeAttachment() || {};
+    const now = Date.now();
+    ws.serializeAttachment({ ...state, active: on, at: on || state.active ? now : state.at });
+    await this.ctx.storage.put('hide:' + id, hide);
+    // written when the app is opened or closed, and now and then while it stays open
+    if (on !== !!state.active || now - (state.wrote || 0) > 5 * 60000) {
+      if (on || state.active) await this.ctx.storage.put('seen:' + id, now);
+      ws.serializeAttachment({ ...ws.deserializeAttachment(), wrote: now });
+    }
+  }
+
+  async lastSeen(id) {
+    if (await this.ctx.storage.get('hide:' + id)) return {};
+    let at = (await this.ctx.storage.get('seen:' + id)) || 0;
+    for (const ws of this.socketsOf(id)) {
+      const state = ws.deserializeAttachment();
+      if (state.active && Date.now() - state.at < ACTIVE_MS) return { on: true };
+      at = Math.max(at, state.at || 0);
+    }
+    return at ? { ago: Date.now() - at } : {};
+  }
+
+  async webSocketClose(ws) { await this.left(ws); }
+
+  async webSocketError(ws) { await this.left(ws); }
+
+  async left(ws) {
+    const state = ws.deserializeAttachment() || {};
+    if (!state.id || !state.active) return;
+    ws.serializeAttachment({ ...state, active: false });
+    await this.ctx.storage.put('seen:' + state.id, state.at);
   }
 
   async auth(ws, m) {

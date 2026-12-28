@@ -368,6 +368,8 @@
 
   function clearChat(chat) {
     chat.messages.forEach(function (m) { if (m.audio || m.image) idb('audio', 'delete', m.id).catch(function () {}); });
+      var id = Object.keys(App.chats()).filter(function (k) { return App.chats()[k] === chat; })[0];
+      if (id) idb('audio', 'delete', 'wall:' + id).catch(function () {});
   }
 
   window.Msg = {
@@ -376,6 +378,8 @@
     netReset: function () { inflight = {}; },
     paired: function (id) { return !!Net.known(id); },
     audio: function (id) { return idb('audio', 'get', id); },
+    wall: function (id) { return idb('audio', 'get', 'wall:' + id); },
+    setWall: function (id, data) { return data ? idb('audio', 'put', data, 'wall:' + id) : idb('audio', 'delete', 'wall:' + id); },
     clearAll: function () {
       outbox = [];
       save();

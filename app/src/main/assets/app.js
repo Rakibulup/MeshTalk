@@ -31,7 +31,9 @@
       forget: 'পেয়ারিং ও চ্যাট মুছুন', confirmForget: 'এই ফোনের পেয়ারিং ও চ্যাট মুছে যাবে।',
       reply: 'রিপ্লাই', copy: 'কপি', edit: 'এডিট', delMe: 'আমার থেকে মুছুন', delAll: 'সবার থেকে মুছুন', deleted: 'মেসেজটি মুছে ফেলা হয়েছে', edited: 'এডিট করা',
       editing: 'মেসেজ এডিট করছেন', you: 'আপনি', copied: 'কপি হয়েছে',
-      contacts: 'সেভ করা কন্টাক্ট', lite: 'সাধারণ মান', busy: 'উনি এখন অন্য কলে আছেন।', today: 'আজ', yesterday: 'গতকাল', cancel: 'বাতিল', ok: 'ঠিক আছে', yesDelete: 'মুছে ফেলুন', trust: 'বিশ্বাস করুন', profilePhoto: 'প্রোফাইল ছবি', choosePhoto: 'নতুন ছবি বাছুন', removePhoto: 'ছবি সরিয়ে দিন', toBottom: 'নিচে যান',
+      contacts: 'সেভ করা কন্টাক্ট', active: 'অ্যাক্টিভ', justNow: 'এইমাত্র অ্যাক্টিভ ছিলেন', minAgo: ' মিনিট আগে অ্যাক্টিভ', hourAgo: ' ঘণ্টা আগে অ্যাক্টিভ', lastSeen: 'শেষ দেখা ',
+      showSeen: 'অ্যাক্টিভ অবস্থা দেখান', showSeenHelp: 'বন্ধ করলে কেউ আপনাকে অ্যাক্টিভ বা শেষ দেখা দেখবে না',
+      chatTheme: 'চ্যাট থিম', wallpaper: 'ব্যাকগ্রাউন্ড ছবি', chooseWall: 'ছবি বাছুন', removeWall: 'ছবি সরান', clarity: 'ছবি কতটা স্পষ্ট', themeLocal: 'থিম শুধু আপনার ফোনে দেখা যাবে', done: 'হয়ে গেছে', lite: 'সাধারণ মান', busy: 'উনি এখন অন্য কলে আছেন।', today: 'আজ', yesterday: 'গতকাল', cancel: 'বাতিল', ok: 'ঠিক আছে', yesDelete: 'মুছে ফেলুন', trust: 'বিশ্বাস করুন', profilePhoto: 'প্রোফাইল ছবি', choosePhoto: 'নতুন ছবি বাছুন', removePhoto: 'ছবি সরিয়ে দিন', toBottom: 'নিচে যান',
       photo: 'ছবি', photoFail: 'ছবিটি পাঠানো যায়নি।', download: 'ফোনে সেভ করুন', saved2: 'গ্যালারিতে সেভ হয়েছে', voice: 'ভয়েস মেসেজ', recording: 'রেকর্ড হচ্ছে', isTyping: 'লিখছেন...', isRecording: 'ভয়েস রেকর্ড করছেন...', voiceFail: 'ভয়েস রেকর্ড করা যায়নি।',
       connectFailed: 'সংযোগ হয়নি।', noApp: 'এই পেজ শুধু Android অ্যাপের ভেতরে কাজ করে।',
       permission: 'অনুমতি দেওয়া হয়নি। ফোনের Settings থেকে অ্যাপের অনুমতি চালু করুন।',
@@ -71,7 +73,9 @@
       forget: 'Delete pairing and chat', confirmForget: 'This pairing and chat will be deleted.',
       reply: 'Reply', copy: 'Copy', edit: 'Edit', delMe: 'Delete for me', delAll: 'Delete for everyone', deleted: 'This message was deleted', edited: 'edited',
       editing: 'Editing message', you: 'You', copied: 'Copied',
-      contacts: 'Saved contacts', lite: 'basic quality', busy: 'The other person is on another call.', today: 'Today', yesterday: 'Yesterday', cancel: 'Cancel', ok: 'OK', yesDelete: 'Delete', trust: 'Trust', profilePhoto: 'Profile photo', choosePhoto: 'Choose a new photo', removePhoto: 'Remove photo', toBottom: 'Go to bottom',
+      contacts: 'Saved contacts', active: 'Active now', justNow: 'Active just now', minAgo: ' min ago', hourAgo: ' h ago', lastSeen: 'Last seen ',
+      showSeen: 'Show when I am active', showSeenHelp: 'When off, nobody sees you as active or your last seen',
+      chatTheme: 'Chat theme', wallpaper: 'Background picture', chooseWall: 'Choose a picture', removeWall: 'Remove picture', clarity: 'How clearly it shows', themeLocal: 'The theme shows only on your phone', done: 'Done', lite: 'basic quality', busy: 'The other person is on another call.', today: 'Today', yesterday: 'Yesterday', cancel: 'Cancel', ok: 'OK', yesDelete: 'Delete', trust: 'Trust', profilePhoto: 'Profile photo', choosePhoto: 'Choose a new photo', removePhoto: 'Remove photo', toBottom: 'Go to bottom',
       photo: 'Photo', photoFail: 'Could not send the photo.', download: 'Save to phone', saved2: 'Saved to gallery', voice: 'Voice message', recording: 'Recording', isTyping: 'typing...', isRecording: 'recording voice...', voiceFail: 'Could not record voice.',
       connectFailed: 'Connection failed.', noApp: 'This page only works inside the Android app.',
       permission: 'Permission denied. Enable it in the phone Settings.',
@@ -239,6 +243,23 @@
     return tick;
   }
 
+  // Active by a direct link or on the internet.
+  function isOnline(id) {
+    var s = window.Net.seen(id);
+    return !!endpointOf(id) || !!(s && s.on);
+  }
+  function statusOf(id) {
+    if (endpointOf(id)) return t('online');
+    var s = window.Net.seen(id);
+    if (!s) return window.Net.ready() ? t('viaNet') : t('relay');
+    if (s.on) return t('active');
+    var minutes = Math.floor((Date.now() - s.at) / 60000);
+    if (minutes < 1) return t('justNow');
+    if (minutes < 60) return minutes + t('minAgo');
+    if (minutes < 24 * 60) return Math.floor(minutes / 60) + t('hourAgo');
+    return t('lastSeen') + dayLabel(s.at, true) + ', ' + clockText(s.at);
+  }
+
   function native(method) {
     if (!window.Android) { toast(t('noApp')); return false; }
     var args = Array.prototype.slice.call(arguments, 1);
@@ -325,7 +346,7 @@
         if (last) side.appendChild(el('div', 'muted', listTime(last.time)));
         if (c.unread) side.appendChild(el('span', 'badge', c.unread));
         var item = row(chatName(c), last ? snippet('muted', preview(last), previewKind(last)) : (endpointOf(k) ? t('online') : k), side,
-          function () { openChat(k); }, !!endpointOf(k), c.photo);
+          function () { openChat(k); }, isOnline(k), c.photo);
         if (last && last.mine && !last.call && !last.deleted) {
           var line = item.querySelector('.grow').lastChild;
           line.insertBefore(ticks(last), line.firstChild);
@@ -367,7 +388,7 @@
         list.textContent = '';
         ids.forEach(function (k) {
           if ((chatName(chats[k]) + ' ' + k).toLowerCase().indexOf(filter) < 0) return;
-          list.appendChild(row(chatName(chats[k]), k, null, function () { start(k); }, !!endpointOf(k), chats[k].photo));
+          list.appendChild(row(chatName(chats[k]), window.Net.seen(k) ? statusOf(k) : k, null, function () { start(k); }, isOnline(k), chats[k].photo));
         });
       }
       search.oninput = fill;
@@ -583,12 +604,17 @@
         group(t('secLook'), [
           setting('moon', '#5856d6', t('theme'), '', segmented(me.theme, [['system', t('system')], ['light', t('light')], ['dark', t('dark')]], function (v) { me.theme = v; })),
           setting('globe', '#ff9500', t('language'), '', segmented(me.lang, [['bn', 'বাংলা'], ['en', 'English']], function (v) { me.lang = v; })),
-          setting('bell', '#ff375f', t('sounds'), t('soundsHelp'), toggle(sound), function () { store('sound', !sound); render(); })
+          setting('bell', '#ff375f', t('sounds'), t('soundsHelp'), toggle(sound), function () { store('sound', !sound); render(); }),
+          setting('user', '#2ebd6b', t('showSeen'), t('showSeenHelp'), toggle(load('showSeen', true)), function () {
+            store('showSeen', !load('showSeen', true));
+            window.Net.announce();
+            render();
+          })
         ]),
         group(t('secData'), [
           window.WEB && setting('share', '#12b8a6', t('getApp'), 'MeshTalk.apk', chevron(), function () { location.href = 'MeshTalk.apk'; }),
           setting('user', '#64748b', t('id'), me.id, chevron(), share),
-          setting('lock', '#2ebd6b', t('about'), 'MeshTalk 0.13 · ' + t('encrypted')),
+          setting('lock', '#2ebd6b', t('about'), 'MeshTalk 0.14 · ' + t('encrypted')),
           setting('trash', '#e5484d', t('clear'), '', chevron(), function () {
             ask(t('confirmClear'), t('yesDelete'), true).then(function (sure) {
               if (!sure) return;
@@ -610,7 +636,7 @@
   // ---- contact profile ----
   function renderProfile(view) {
     var id = profileId, chat = chats[id], online = !!endpointOf(id);
-    var big = avatar(chatName(chat), online, chat.photo);
+    var big = avatar(chatName(chat), isOnline(id), chat.photo);
     big.className += ' huge';
     if (chat.photo) big.onclick = function () { window.Chat.view('data:image/jpeg;base64,' + chat.photo); };
     var reach = online || window.Net.ready() || !!(window.Android && window.Android.reach);
@@ -641,8 +667,9 @@
                 }));
               });
             }))),
+        group(t('chatTheme'), [setting('moon', '#e0489a', t('chatTheme'), t('themeLocal'), chevron(), function () { window.Chat.themeSheet(id); })]),
         group(t('about'), [
-          info('nearby', '#0a84ff', t('status'), online ? t('online') : window.Net.ready() ? t('viaNet') : t('relay')),
+          info('nearby', '#0a84ff', t('status'), statusOf(id)),
           info('link', '#8e44ec', window.Msg.paired(id) ? t('paired') : t('notPaired'), ''),
           info('chats', '#12b8a6', t('messagesCount'), String(messages)),
           info('mic', '#ff9500', t('voiceCount'), String(voices)),
@@ -708,6 +735,7 @@
     saveChats();
     window.Chat.reset();
     render();
+    window.Net.ask();
     clearNotice(deviceId);
     if (chats[deviceId].messages.length) window.Msg.sharePhoto(deviceId);
     // connect to the phone quietly if it is nearby
@@ -804,7 +832,9 @@
       case 'night': nightMode = e.on; applyTheme(); return;
       case 'visible':
         shown = e.on;
+        window.Net.announce();
         if (!shown) return;
+        window.Net.ask();
         if (openId && !profileId && chats[openId]) {
           chats[openId].unread = 0;
           saveChats();
@@ -894,7 +924,7 @@
   };
 
   window.App = {
-    ask: ask, visible: visible, dayLabel: dayLabel, ticks: ticks, jumpTo: jumpTo, me: me, t: t, el: el, add: add, button: button, icon: icon, avatar: avatar, iconButton: iconButton, byId: $, toast: toast,
+    ask: ask, isOnline: isOnline, statusOf: statusOf, refresh: refresh, visible: visible, dayLabel: dayLabel, ticks: ticks, jumpTo: jumpTo, me: me, t: t, el: el, add: add, button: button, icon: icon, avatar: avatar, iconButton: iconButton, byId: $, toast: toast,
     load: load, store: store, duration: duration, clockText: clockText, dateText: dateText, preview: preview, previewKind: previewKind, snippet: snippet, sheet: sheet, closeSheet: closeSheet,
     native: native, endpointOf: endpointOf, chatFor: chatFor, chatName: chatName, logCall: logCall, render: refresh, saveChats: saveChats,
     chats: function () { return chats; },

@@ -131,6 +131,30 @@
     });
   }
 
+  // Tell the server whether the app is open in front of the user, and ask who else is.
+  var seen = {}, beats = 0, told = '';
+  function announce() {
+    if (ready) serverSend({ t: 'presence', on: App.visible(), hide: !App.load('showSeen', true) });
+  }
+  function ask() {
+    var ids = Object.keys(App.chats()).slice(0, 100);
+    if (ready && ids.length && App.visible()) serverSend({ t: 'seen', ids: ids });
+  }
+  setInterval(function () {
+    if (!App.visible()) return;
+    if (++beats % 2 === 0) announce();   // every 30 s
+    ask();                               // every 15 s
+  }, 15000);
+  document.addEventListener('visibilitychange', function () { if (window.WEB) { announce(); ask(); } });
+  function presence(list) {
+    Object.keys(list).forEach(function (id) {
+      var item = list[id] || {};
+      seen[id] = item.on ? { on: true } : typeof item.ago === 'number' ? { at: Date.now() - item.ago } : null;
+    });
+    var now = JSON.stringify(Object.keys(list).map(App.statusOf));
+    if (now !== told) { told = now; App.refresh(); }
+  }
+
   function onServer(text) {
     var m;
     try { m = JSON.parse(text); } catch (e) { return; }
@@ -140,6 +164,8 @@
       if (window.WEB && m.vapid) window.Android.push(m.vapid);
       window.Msg.netReset();
       window.Msg.flush();
+      announce();
+      ask();
       App.render();
     } else if (m.t === 'denied') {
       ready = false;
@@ -148,6 +174,8 @@
       learn(m);
     } else if (m.t === 'stored') {
       window.Msg.stored(m.mid);
+    } else if (m.t === 'seen') {
+      presence(m.list || {});
     } else if (m.t === 'ice') {
       ice = m.ice || [];
     } else if (m.t === 'full') {
@@ -169,6 +197,9 @@
   window.Net = {
     connect: connect,
     onServer: onServer,
+    announce: announce,
+    ask: ask,
+    seen: function (id) { return ready ? seen[id] : null; },
     closed: function () { if (!ready) return; ready = false; window.Msg.netReset(); App.render(); },
     send: send,
     seal: seal,
