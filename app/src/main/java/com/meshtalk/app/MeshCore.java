@@ -76,6 +76,7 @@ class MeshCore implements NearbyManager.Listener, NetClient.Listener {
 
     private String callState = "idle"; // idle, outgoing, incoming, active
     private String callEndpoint;
+    private boolean wideBand;   // the other phone can send and play 16 kHz sound
     private String callName = "";
     private long callSince;
     private boolean speaker;
@@ -904,6 +905,8 @@ class MeshCore implements NearbyManager.Listener, NetClient.Listener {
             return;
         }
         if (kind.equals("call")) {
+            if (!packet.optString("a").equals("end") && callState.equals("idle")) wideBand = packet.optBoolean("hd");
+            else if (packet.optString("a").equals("accept") && endpoint.equals(callEndpoint)) wideBand = packet.optBoolean("hd");
             onCallSignal(endpoint, packet.optString("a"));
             return;
         }
@@ -1047,7 +1050,7 @@ class MeshCore implements NearbyManager.Listener, NetClient.Listener {
         devices.begin();
         emitCall("active");
         MeshService.start(context, true);
-        voice.start(callEndpoint);
+        voice.start(callEndpoint, wideBand);
     }
 
     private void closeCall() {
@@ -1074,6 +1077,7 @@ class MeshCore implements NearbyManager.Listener, NetClient.Listener {
         JSONObject packet = json(null);
         put(packet, "k", "call");
         put(packet, "a", action);
+        put(packet, "hd", true);
         write(endpoint, packet);
     }
 

@@ -39,7 +39,7 @@
     var chat = App.chats()[id];
     var near = !!App.endpointOf(id);
     if (!video && near) App.native('call', id);
-    else if (near || window.Net.ready()) window.Rtc.start(id, App.chatName(chat), video, window.Net.ready() ? 'net' : 'near');
+    else if (near || window.Net.ready()) window.Rtc.start(id, App.chatName(chat), video, near ? 'near' : 'net');
     else if (window.Android && window.Android.reach) window.Android.reach(id, video, false);   // find the phone first
     else App.toast(t('netOff'));
   }

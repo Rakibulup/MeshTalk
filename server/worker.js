@@ -11,7 +11,7 @@ const MAX_BODY = 64 * 1024;
 const MAX_QUEUED = 1000;                      // per receiver
 const KEEP_MS = 30 * 24 * 60 * 60 * 1000;
 const CALL_KEEP_MS = 60 * 1000;              // an old call must not ring later
-const PER_MINUTE = 300;                      // messages one device may send
+const PER_MINUTE = 900;                      // messages one device may send (a basic-quality call sends 240)
 const PUSH_WAIT_MS = 5000;                   // unconfirmed for this long: push as well
 const ID = /^MT-[0-9A-F]{4,8}$/;
 // Web push addresses must belong to a browser maker, so nobody can point the server elsewhere.

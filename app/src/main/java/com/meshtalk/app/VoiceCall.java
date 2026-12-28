@@ -8,6 +8,10 @@ import android.media.AudioManager;
 import android.media.AudioRecord;
 import android.media.AudioTrack;
 import android.media.MediaRecorder;
+import android.media.audiofx.AcousticEchoCanceler;
+import android.media.audiofx.AudioEffect;
+import android.media.audiofx.AutomaticGainControl;
+import android.media.audiofx.NoiseSuppressor;
 import android.os.Build;
 import android.os.ParcelFileDescriptor;
 
@@ -17,10 +21,11 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 
-/** Streams microphone audio both ways. 8 kHz mu-law (64 kbit/s) so Bluetooth can carry it. */
+/**
+ * Streams microphone audio both ways as mu-law, small enough for Bluetooth to carry:
+ * 16 kHz when both phones know it, else 8 kHz as older versions expect.
+ */
 class VoiceCall {
-    private static final int RATE = 8000;
-    private static final int FRAME = 160; // 20 ms
 
     private final AudioManager audio;
     private final NearbyManager nearby;
@@ -31,6 +36,8 @@ class VoiceCall {
         volatile boolean running = true;
         OutputStream out;
         InputStream in;
+        int rate;
+        int frame; // 20 ms
     }
 
     VoiceCall(Context context, NearbyManager nearby) {
@@ -38,9 +45,11 @@ class VoiceCall {
         this.nearby = nearby;
     }
 
-    void start(String endpoint) {
+    void start(String endpoint, boolean wide) {
         stop();
         final Session current = new Session();
+        current.rate = wide ? 16000 : 8000;
+        current.frame = current.rate / 50;
         session = current;
         audio.setMode(AudioManager.MODE_IN_COMMUNICATION);
         setSpeaker(false);
@@ -99,11 +108,19 @@ class VoiceCall {
 
     private void record(Session current) {
         AudioRecord recorder = null;
+        AudioEffect[] effects = new AudioEffect[3];
+        final int RATE = current.rate, FRAME = current.frame;
         try {
             int size = Math.max(AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO,
                     AudioFormat.ENCODING_PCM_16BIT), FRAME * 8);
             recorder = new AudioRecord(MediaRecorder.AudioSource.VOICE_COMMUNICATION, RATE,
                     AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, size);
+            // the phone's own echo and noise removal, where it has them
+            int id = recorder.getAudioSessionId();
+            if (AcousticEchoCanceler.isAvailable()) effects[0] = AcousticEchoCanceler.create(id);
+            if (NoiseSuppressor.isAvailable()) effects[1] = NoiseSuppressor.create(id);
+            if (AutomaticGainControl.isAvailable()) effects[2] = AutomaticGainControl.create(id);
+            for (AudioEffect effect : effects) if (effect != null) effect.setEnabled(true);
             recorder.startRecording();
             short[] pcm = new short[FRAME];
             byte[] packed = new byte[FRAME];
@@ -116,12 +133,14 @@ class VoiceCall {
         } catch (IOException | RuntimeException e) {
             // The call ended or the microphone is unavailable.
         } finally {
+            for (AudioEffect effect : effects) if (effect != null) effect.release();
             if (recorder != null) recorder.release();
         }
     }
 
     private void playback(Session current) {
         AudioTrack track = null;
+        final int RATE = current.rate, FRAME = current.frame;
         try {
             int size = Math.max(AudioTrack.getMinBufferSize(RATE, AudioFormat.CHANNEL_OUT_MONO,
                     AudioFormat.ENCODING_PCM_16BIT), FRAME * 8);

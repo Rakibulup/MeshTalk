@@ -37,7 +37,11 @@
     return identity;
   }
 
+  var keys = {};
   function sharedKey(theirPub) {
+    return keys[theirPub] || (keys[theirPub] = derive(theirPub).catch(function (e) { delete keys[theirPub]; throw e; }));
+  }
+  function derive(theirPub) {
     return loadIdentity().then(function (mine) {
       return Promise.all([
         crypto.subtle.importKey('jwk', mine.priv, EC, false, ['deriveKey']),

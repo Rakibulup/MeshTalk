@@ -31,7 +31,7 @@
       forget: 'পেয়ারিং ও চ্যাট মুছুন', confirmForget: 'এই ফোনের পেয়ারিং ও চ্যাট মুছে যাবে।',
       reply: 'রিপ্লাই', copy: 'কপি', edit: 'এডিট', delMe: 'আমার থেকে মুছুন', delAll: 'সবার থেকে মুছুন', deleted: 'মেসেজটি মুছে ফেলা হয়েছে', edited: 'এডিট করা',
       editing: 'মেসেজ এডিট করছেন', you: 'আপনি', copied: 'কপি হয়েছে',
-      contacts: 'সেভ করা কন্টাক্ট', today: 'আজ', yesterday: 'গতকাল', cancel: 'বাতিল', ok: 'ঠিক আছে', yesDelete: 'মুছে ফেলুন', trust: 'বিশ্বাস করুন', profilePhoto: 'প্রোফাইল ছবি', choosePhoto: 'নতুন ছবি বাছুন', removePhoto: 'ছবি সরিয়ে দিন', toBottom: 'নিচে যান',
+      contacts: 'সেভ করা কন্টাক্ট', lite: 'সাধারণ মান', busy: 'উনি এখন অন্য কলে আছেন।', today: 'আজ', yesterday: 'গতকাল', cancel: 'বাতিল', ok: 'ঠিক আছে', yesDelete: 'মুছে ফেলুন', trust: 'বিশ্বাস করুন', profilePhoto: 'প্রোফাইল ছবি', choosePhoto: 'নতুন ছবি বাছুন', removePhoto: 'ছবি সরিয়ে দিন', toBottom: 'নিচে যান',
       photo: 'ছবি', photoFail: 'ছবিটি পাঠানো যায়নি।', download: 'ফোনে সেভ করুন', saved2: 'গ্যালারিতে সেভ হয়েছে', voice: 'ভয়েস মেসেজ', recording: 'রেকর্ড হচ্ছে', isTyping: 'লিখছেন...', isRecording: 'ভয়েস রেকর্ড করছেন...', voiceFail: 'ভয়েস রেকর্ড করা যায়নি।',
       connectFailed: 'সংযোগ হয়নি।', noApp: 'এই পেজ শুধু Android অ্যাপের ভেতরে কাজ করে।',
       permission: 'অনুমতি দেওয়া হয়নি। ফোনের Settings থেকে অ্যাপের অনুমতি চালু করুন।',
@@ -71,7 +71,7 @@
       forget: 'Delete pairing and chat', confirmForget: 'This pairing and chat will be deleted.',
       reply: 'Reply', copy: 'Copy', edit: 'Edit', delMe: 'Delete for me', delAll: 'Delete for everyone', deleted: 'This message was deleted', edited: 'edited',
       editing: 'Editing message', you: 'You', copied: 'Copied',
-      contacts: 'Saved contacts', today: 'Today', yesterday: 'Yesterday', cancel: 'Cancel', ok: 'OK', yesDelete: 'Delete', trust: 'Trust', profilePhoto: 'Profile photo', choosePhoto: 'Choose a new photo', removePhoto: 'Remove photo', toBottom: 'Go to bottom',
+      contacts: 'Saved contacts', lite: 'basic quality', busy: 'The other person is on another call.', today: 'Today', yesterday: 'Yesterday', cancel: 'Cancel', ok: 'OK', yesDelete: 'Delete', trust: 'Trust', profilePhoto: 'Profile photo', choosePhoto: 'Choose a new photo', removePhoto: 'Remove photo', toBottom: 'Go to bottom',
       photo: 'Photo', photoFail: 'Could not send the photo.', download: 'Save to phone', saved2: 'Saved to gallery', voice: 'Voice message', recording: 'Recording', isTyping: 'typing...', isRecording: 'recording voice...', voiceFail: 'Could not record voice.',
       connectFailed: 'Connection failed.', noApp: 'This page only works inside the Android app.',
       permission: 'Permission denied. Enable it in the phone Settings.',
@@ -588,7 +588,7 @@
         group(t('secData'), [
           window.WEB && setting('share', '#12b8a6', t('getApp'), 'MeshTalk.apk', chevron(), function () { location.href = 'MeshTalk.apk'; }),
           setting('user', '#64748b', t('id'), me.id, chevron(), share),
-          setting('lock', '#2ebd6b', t('about'), 'MeshTalk 0.12 · ' + t('encrypted')),
+          setting('lock', '#2ebd6b', t('about'), 'MeshTalk 0.13 · ' + t('encrypted')),
           setting('trash', '#e5484d', t('clear'), '', chevron(), function () {
             ask(t('confirmClear'), t('yesDelete'), true).then(function (sure) {
               if (!sure) return;
