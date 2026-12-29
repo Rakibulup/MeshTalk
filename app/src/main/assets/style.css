@@ -24,7 +24,10 @@ h3{font-size:13px;color:var(--muted);margin:20px 4px 8px;font-weight:bold}
 .word{font-family:Brand,sans-serif;font-size:30px;letter-spacing:-.5px;line-height:1.2;margin-right:9px}
 .word b{color:var(--teal)}
 .logo{width:32px;height:32px}
-.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic.i-more{stroke-width:4.2}
+.ic.i-relay,.ic.i-nearby{stroke-width:2.4}
+.tick .ic.i-checks,.tick .ic.i-check{stroke-width:2.6}
 .avatar{position:relative;width:52px;height:52px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:21px;margin-right:12px;flex:none}
 .avatar.huge{width:108px;height:108px;font-size:46px;margin:0 auto 12px}
 .dot{position:absolute;right:1px;bottom:1px;width:13px;height:13px;border-radius:7px;background:#31c46c;border:2px solid var(--card)}
@@ -319,3 +322,14 @@ input.range{accent-color:var(--teal);width:100%;margin:0 0 14px;padding:0}
 .news{text-align:left;margin:0 0 6px;padding-left:20px;font-size:14px;line-height:1.5}
 .news li{margin-bottom:4px}
 .update small{display:block;margin-top:4px;font-size:11px}
+
+/* groups */
+.writer{display:block;font-size:12.5px;margin-bottom:2px}
+.who-row.of-group .muted{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.checkmark{color:#fff;width:26px;height:26px;border-radius:13px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;flex:none;margin-left:8px}
+.checkmark .ic{width:16px;height:16px;opacity:0;stroke-width:3}
+.item.picked .checkmark{background:var(--teal);border-color:var(--teal)}
+.item.picked .checkmark .ic{opacity:1}
+.group.members .item{padding:8px 12px}
+.srow.archive>.ic.i-users{width:24px;height:24px;margin:0 14px 0 10px;color:var(--teal)}
+.selbar .round.plain{color:var(--text)}

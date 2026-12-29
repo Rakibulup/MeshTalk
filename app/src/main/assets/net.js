@@ -137,7 +137,7 @@
     if (ready) serverSend({ t: 'presence', on: App.visible(), hide: !App.load('showSeen', true), block: window.Manage.blockedIds() });
   }
   function ask() {
-    var ids = Object.keys(App.chats()).filter(function (k) { return !App.chats()[k].blocked; }).slice(0, 100);
+    var ids = Object.keys(App.chats()).filter(function (k) { return !App.chats()[k].blocked && !App.chats()[k].group; }).slice(0, 100);
     if (ready && ids.length && App.visible()) serverSend({ t: 'seen', ids: ids });
   }
   setInterval(function () {

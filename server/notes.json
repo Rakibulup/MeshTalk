@@ -1,2 +1,16 @@
-{"bn":["লোকেশন অনুমতি নিয়ে বারবার আসা বার্তা বন্ধ হয়েছে","অ্যাপ আবার খুললেই আপডেটের খবর পাওয়া যাবে","নোটিফিকেশন বারের স্থায়ী বার্তা লুকানোর ব্যবস্থা (সেটিংসে)"],
-"en":["No more repeated location permission messages","Updates show as soon as you reopen the app","You can hide the permanent notification (in Settings)"]}
+{
+ "bn": [
+  "নতুন: গ্রুপ চ্যাট। ‘নতুন চ্যাট’ থেকে ‘নতুন গ্রুপ’ বেছে নিন",
+  "গ্রুপে লেখা, ছবি ও ভয়েস মেসেজ, সদস্য যোগ-বাদ",
+  "সব আইকন আরও মোটা ও স্পষ্ট",
+  "মিউট আর ৩-ডট আইকন ঠিক করা হলো",
+  "গ্রুপ ব্যবহার করতে সবার অ্যাপ আপডেট থাকতে হবে"
+ ],
+ "en": [
+  "New: group chats. Open New chat, then New group",
+  "Text, photos and voice messages in groups; add or remove people",
+  "Bolder, clearer icons everywhere",
+  "Mute and three-dot icons fixed",
+  "Everyone needs this version to use groups"
+ ]
+}

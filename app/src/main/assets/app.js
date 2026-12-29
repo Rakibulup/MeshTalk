@@ -31,7 +31,7 @@
       forget: 'পেয়ারিং ও চ্যাট মুছুন', confirmForget: 'এই ফোনের পেয়ারিং ও চ্যাট মুছে যাবে।',
       reply: 'রিপ্লাই', copy: 'কপি', edit: 'এডিট', delMe: 'আমার থেকে মুছুন', delAll: 'সবার থেকে মুছুন', deleted: 'মেসেজটি মুছে ফেলা হয়েছে', edited: 'এডিট করা',
       editing: 'মেসেজ এডিট করছেন', you: 'আপনি', copied: 'কপি হয়েছে',
-      contacts: 'সেভ করা কন্টাক্ট', whatsNew: 'নতুন যা আছে', hideNotice: 'স্থায়ী নোটিফিকেশন লুকান', hideNoticeHelp: '"সংযোগ চালু আছে" লেখাটি',
+      contacts: 'সেভ করা কন্টাক্ট', newGroup: 'নতুন গ্রুপ', group: 'গ্রুপ', groupName: 'গ্রুপের নাম', createGroup: 'গ্রুপ তৈরি করুন', pickMembers: 'কাদের নেবেন বেছে নিন', noContacts: 'আগে কারো সাথে একটা চ্যাট শুরু করুন', groupFull: 'এক গ্রুপে সর্বোচ্চ ১৬ জন', groupInfo: 'গ্রুপের তথ্য', members: 'সদস্য', membersCount: ' জন সদস্য', admin: 'অ্যাডমিন', addMember: 'সদস্য যোগ', removeMember: 'বাদ দিন', confirmRemove: 'গ্রুপ থেকে বাদ দেবেন?', leaveGroup: 'গ্রুপ থেকে বের হোন', confirmLeave: 'এই গ্রুপ থেকে বের হয়ে যাবেন?', notMember: 'আপনি আর এই গ্রুপে নেই', themeMine: 'শুধু আপনার ফোনে', whatsNew: 'নতুন যা আছে', hideNotice: 'স্থায়ী নোটিফিকেশন লুকান', hideNoticeHelp: '"সংযোগ চালু আছে" লেখাটি',
       hideNoticeSteps: 'যে পাতা খুলবে সেখানে নোটিফিকেশন দেখানোর সুইচটি বন্ধ করুন। অ্যাপ আগের মতোই চলবে, মেসেজ ও কল আসবে।', openSettings: 'সেটিংস খুলুন', calls: 'কল', ringing: 'রিং হচ্ছে...', swipeUp: 'উপরে টানুন', noCalls: 'এখনো কোনো কল নেই', outCall: 'আপনি কল করেছেন', inCall: 'কল এসেছিল', pin: 'পিন করুন', unpin: 'পিন সরান', mute: 'মিউট', unmute: 'আনমিউট', archive: 'আর্কাইভ', unarchive: 'আর্কাইভ থেকে ফেরান', archivedTitle: 'আর্কাইভ করা',
       deleteChat: 'চ্যাট মুছুন', confirmDelete: 'বাছা চ্যাটের সব মেসেজ আপনার ফোন থেকে মুছে যাবে।', more: 'আরও', markRead: 'পড়া হয়েছে ধরুন', markUnread: 'না-পড়া করে রাখুন', selectAll: 'সব বাছুন',
       block: 'ব্লক করুন', unblock: 'আনব্লক', confirmBlock: 'ব্লক করলে তার মেসেজ ও কল আর আসবে না।', blockedTag: 'ব্লক করা', blockedList: 'ব্লক করা কন্টাক্ট', noneBlocked: 'কাউকে ব্লক করা নেই', youBlocked: 'আপনি এই কন্টাক্টকে ব্লক করেছেন',
@@ -79,7 +79,7 @@
       forget: 'Delete pairing and chat', confirmForget: 'This pairing and chat will be deleted.',
       reply: 'Reply', copy: 'Copy', edit: 'Edit', delMe: 'Delete for me', delAll: 'Delete for everyone', deleted: 'This message was deleted', edited: 'edited',
       editing: 'Editing message', you: 'You', copied: 'Copied',
-      contacts: 'Saved contacts', whatsNew: 'What is new', hideNotice: 'Hide the permanent notification', hideNoticeHelp: 'The "Connection is on" notice',
+      contacts: 'Saved contacts', newGroup: 'New group', group: 'Group', groupName: 'Group name', createGroup: 'Create group', pickMembers: 'Choose who to add', noContacts: 'Start a chat with someone first', groupFull: 'A group can have at most 16 people', groupInfo: 'Group info', members: 'Members', membersCount: ' members', admin: 'Admin', addMember: 'Add people', removeMember: 'Remove', confirmRemove: 'remove from the group?', leaveGroup: 'Leave group', confirmLeave: 'Leave this group?', notMember: 'You are no longer in this group', themeMine: 'On your phone only', whatsNew: 'What is new', hideNotice: 'Hide the permanent notification', hideNoticeHelp: 'The "Connection is on" notice',
       hideNoticeSteps: 'On the page that opens, switch off showing this notification. The app keeps working: messages and calls still arrive.', openSettings: 'Open settings', calls: 'Calls', ringing: 'Ringing...', swipeUp: 'Swipe up', noCalls: 'No calls yet', outCall: 'Outgoing', inCall: 'Incoming', pin: 'Pin', unpin: 'Unpin', mute: 'Mute', unmute: 'Unmute', archive: 'Archive', unarchive: 'Unarchive', archivedTitle: 'Archived',
       deleteChat: 'Delete chat', confirmDelete: 'All messages of the selected chats will be deleted from your phone.', more: 'More', markRead: 'Mark as read', markUnread: 'Mark as unread', selectAll: 'Select all',
       block: 'Block', unblock: 'Unblock', confirmBlock: 'Their messages and calls will no longer arrive.', blockedTag: 'Blocked', blockedList: 'Blocked contacts', noneBlocked: 'Nobody is blocked', youBlocked: 'You blocked this contact',
@@ -112,13 +112,14 @@
     trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', video: 'M4 6h11v12H4zM15 10l6-3v10l-6-3',
     flip: 'M4 9a8 8 0 0114-3l2 2M20 4v4h-4M20 15a8 8 0 01-14 3l-2-2M4 20v-4h4',
     smile: 'M12 3a9 9 0 100 18 9 9 0 000-18zM8.5 14a4.5 4.5 0 007 0M9 9.5h.01M15 9.5h.01',
-    pin: 'M9 4h6l-1 6 3 3v2H7v-2l3-3zM12 15v6', bellOff: 'M6 16V10a6 6 0 019-5.2M18 10v6l2 2H8M10 21h4M4 4l16 16',
+    pin: 'M9 4h6l-1 6 3 3v2H7v-2l3-3zM12 15v6', bellOff: 'M6 16V10a6 6 0 0112 0v6l2 2H4zM10 21h4M3.5 3.5l17 17',
     archive: 'M4 5h16v4H4zM5 9v10h14V9M10 13h4', more: 'M12 6h.01M12 12h.01M12 18h.01', forward: 'M14 6l6 6-6 6M20 12H9a5 5 0 00-5 5v1',
     block: 'M12 4a8 8 0 100 16 8 8 0 000-16zM6.5 6.5l11 11', search: 'M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5',
     download: 'M12 4v11M7 11l5 5 5-5M5 20h14',
     compose: 'M12 5H5v14h14v-7M9 15l1-4 8-8 3 3-8 8z', close: 'M6 6l12 12M18 6L6 18', reply: 'M9 7l-5 5 5 5M4 12h9a7 7 0 017 7',
     copy: 'M9 9h11v11H9zM5 15H4V4h11v1', edit: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3', play: 'M8 5l11 7-11 7z', pause: 'M9 5v14M15 5v14',
     user: 'M12 4a4 4 0 100 8 4 4 0 000-8zM4 21a8 8 0 0116 0', link: 'M10 14l4-4M8 12l-3 3a3 3 0 004 4l3-3M16 12l3-3a3 3 0 00-4-4l-3 3',
+    users: 'M9 5a3.5 3.5 0 100 7 3.5 3.5 0 000-7zM3 20a6 6 0 0112 0M16 5.5a3.5 3.5 0 010 6.5M18 15a6 6 0 013 5',
     relay: 'M5 19h.01M12 5h.01M19 19h.01M12 12h.01M12 12V6M12 12l-6 6M12 12l6 6', globe: 'M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
     moon: 'M20 14A8 8 0 1110 4a7 7 0 0010 10z', bell: 'M6 16V10a6 6 0 0112 0v6l2 2H4zM10 21h4', share: 'M12 15V4M8 8l4-4 4 4M5 12v8h14v-8',
     image: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9h.01',
@@ -168,7 +169,7 @@
     var ns = 'http://www.w3.org/2000/svg';
     var svg = document.createElementNS(ns, 'svg');
     svg.setAttribute('viewBox', '0 0 24 24');
-    svg.setAttribute('class', 'ic');
+    svg.setAttribute('class', 'ic i-' + name);
     var path = document.createElementNS(ns, 'path');
     path.setAttribute('d', ICONS[name]);
     svg.appendChild(path);
@@ -261,11 +262,12 @@
 
   // Active by a direct link or on the internet.
   function isOnline(id) {
-    if (window.Manage.blocked(id)) return false;
+    if (window.Manage.blocked(id) || window.Groups.is(id)) return false;
     var s = window.Net.seen(id);
     return !!endpointOf(id) || !!(s && s.on);
   }
   function statusOf(id) {
+    if (window.Groups.is(id)) return window.Groups.summary(id);
     if (window.Manage.blocked(id)) return t('blockedTag');
     if (endpointOf(id)) return t('online');
     var s = window.Net.seen(id);
@@ -365,13 +367,15 @@
         close();
         openChat(other);
       }
-      add(panel, el('h2', '', t('newChat')), el('p', 'muted', t('newChatHelp')), input,
+      var group = add(el('div', 'srow archive'), icon('users'), el('div', 'grow stitle', t('newGroup')));
+      group.onclick = window.Groups.create;
+      add(panel, el('h2', '', t('newChat')), group, el('p', 'muted', t('newChatHelp')), input,
         button('btn wide', t('add'), function () {
           var other = input.value.trim().toUpperCase();
           if (!/^MT-[0-9A-F]{4,8}$/.test(other) || other === me.id) { toast(t('badId')); return; }
           start(other);
         }));
-      var ids = Object.keys(chats).sort(function (a, b) { return chatName(chats[a]).localeCompare(chatName(chats[b])); });
+      var ids = Object.keys(chats).filter(function (k) { return !chats[k].group; }).sort(function (a, b) { return chatName(chats[a]).localeCompare(chatName(chats[b])); });
       if (!ids.length) return;
       var search = el('input', 'search');
       search.placeholder = t('search');
@@ -528,7 +532,7 @@
     native('share', t('shareText') + ' ' + me.id + (site ? '\n' + site : ''));
   }
 
-  var VERSION = '0.18';
+  var VERSION = '0.19';
   // the name in two colours, in the language of the app
   function appWord() {
     var en = me.lang === 'en';
@@ -715,7 +719,8 @@
     $('nav').textContent = '';
     if (profileId && chats[profileId]) {
       $('nav').className = 'hidden';
-      renderProfile(view);
+      if (chats[profileId].group) window.Groups.profile(view, profileId);
+      else renderProfile(view);
     } else if (openId && chats[openId]) {
       $('nav').className = 'hidden';
       window.Chat.render(view, openId, draft, focused, oldScroll);
@@ -755,6 +760,7 @@
     render();
     window.Net.ask();
     clearNotice(deviceId);
+    if (chats[deviceId].group) return;
     if (chats[deviceId].messages.length) window.Msg.sharePhoto(deviceId);
     // connect to the phone quietly if it is nearby
     if (!endpoint && window.Android && window.Android.reach) window.Android.reach(deviceId, false, true);
@@ -981,6 +987,7 @@
   };
 
   window.App = {
+    ui: { header: header, group: group, setting: setting, chevron: chevron, action: action },
     row: row, logo: logo, appWord: appWord, swiper: swiper, openChat: openChat, listTime: listTime,
     ask: ask, isOnline: isOnline, statusOf: statusOf, refresh: refresh, visible: visible, dayLabel: dayLabel, ticks: ticks, jumpTo: jumpTo, me: me, t: t, el: el, add: add, button: button, icon: icon, avatar: avatar, iconButton: iconButton, byId: $, toast: toast,
     load: load, store: store, duration: duration, clockText: clockText, dateText: dateText, preview: preview, previewKind: previewKind, snippet: snippet, sheet: sheet, closeSheet: closeSheet,

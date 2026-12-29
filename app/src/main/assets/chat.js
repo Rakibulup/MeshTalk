@@ -552,11 +552,17 @@
     var wrap = el('div', m.mine ? 'line me' : 'line'), words = null;
     var bubble = el('div', 'msg' + (m.call ? ' callmsg' : '') + (m.deleted ? ' gone' : ''));
     bubble.setAttribute('data-id', m.id);
+    if (chat.group && !m.mine) {
+      var writer = el('b', 'writer', window.Groups.nameOf(m.from, m.fromName)), hue = 0;
+      for (var c = 0; c < m.from.length; c++) hue = (hue * 31 + m.from.charCodeAt(c)) % 360;
+      writer.style.color = 'hsl(' + hue + ',60%,45%)';
+      bubble.appendChild(writer);
+    }
     if (m.reply) {
       // older messages kept a pictograph in front of the quoted words
       var quoted = String(m.reply.text).replace(/^(\uD83D\uDCF7|\uD83C\uDFA4) /, '');
       var kind = m.reply.kind || (quoted === m.reply.text ? '' : m.reply.text.charCodeAt(1) === 0xDCF7 ? 'image' : 'voice');
-      var q = add(el('div', 'quote'), el('b', '', m.reply.fromMe ? t('you') : App.chatName(chat)), App.snippet('', quoted, kind));
+      var q = add(el('div', 'quote'), el('b', '', m.reply.fromMe ? t('you') : chat.group ? window.Groups.nameOf(m.reply.from, m.reply.fromName) : App.chatName(chat)), App.snippet('', quoted, kind));
       q.onclick = function () { show(m.reply.id); };
       bubble.appendChild(q);
     }
@@ -591,8 +597,10 @@
     if (m.mine && !m.call && !m.deleted) meta.appendChild(App.ticks(m));
     (words || bubble).appendChild(meta);
     var r = m.reactions;
-    if (r && (r.me || r.them)) {
-      var chip = el('div', 'reaction', (r.them || '') + (r.me && r.me !== r.them ? r.me : '') + (r.me && r.me === r.them ? ' 2' : ''));
+    var given = r ? Object.keys(r).map(function (k) { return r[k]; }) : [];
+    if (given.length) {
+      var kinds = given.filter(function (e, i) { return given.indexOf(e) === i; });
+      var chip = el('div', 'reaction', kinds.join('') + (given.length > kinds.length ? ' ' + given.length : ''));
       chip.onclick = function () { actions(id, m); };
       bubble.appendChild(chip);
       wrap.className += ' reacted';
@@ -609,7 +617,11 @@
   }
 
   function composer(id) {
-    var box = el('div', 'composer-area');
+    var box = el('div', 'composer-area'), chat = App.chats()[id];
+    if (chat.group && chat.group.left) {
+      add(box, add(el('div', 'blockedbar'), el('div', 'muted', t('notMember'))));
+      return box;
+    }
     if (window.Manage.blocked(id)) {
       add(box, add(el('div', 'blockedbar'), el('div', 'muted', t('youBlocked')), App.button('btn', t('unblock'), function () { window.Manage.block([id], false); })));
       return box;
@@ -693,10 +705,11 @@
     status.setAttribute('data-normal', normal);
     var who = add(el('div', 'who-row'), App.avatar(App.chatName(chat), active, chat.photo), add(el('div', 'grow'), el('div', 'title', App.chatName(chat)), status));
     who.onclick = function () { App.showProfile(id); };
+    who.className += chat.group ? ' of-group' : '';
     var videoButton = App.iconButton('round', 'video', t('video'), function () { call(id, true); });
     var callButton = App.iconButton('round', 'phone', t('call'), function () { call(id, false); });
     videoButton.disabled = callButton.disabled = !reach;
-    var top = add(el('div', 'top'), App.iconButton('round plain', 'back', 'Back', window.handleBack), who, videoButton, callButton);
+    var top = add(el('div', 'top'), App.iconButton('round plain', 'back', 'Back', window.handleBack), who, chat.group ? null : videoButton, chat.group ? null : callButton);
 
     var list = el('div', 'msgs');
     var intro = App.avatar(App.chatName(chat), false, chat.photo);

@@ -15,7 +15,7 @@
   function listed(k) { var c = chats()[k]; return !c.hidden || c.messages.length > 0; }
   function mark(name, cls) {
     var i = App.icon(name);
-    i.setAttribute('class', 'ic ' + cls);
+    i.setAttribute('class', 'ic i-' + name + ' ' + cls);
     return i;
   }
 
@@ -46,7 +46,7 @@
     else if (c.marked) marks.appendChild(el('span', 'badge', ' '));
     side.appendChild(marks);
     var sub = c.blocked ? el('div', 'muted', t('blockedTag'))
-      : last ? App.snippet('muted', App.preview(last), App.previewKind(last)) : (App.endpointOf(k) ? t('online') : k);
+      : last ? App.snippet('muted', App.preview(last), App.previewKind(last)) : c.group ? el('div', 'muted', window.Groups.summary(k)) : (App.endpointOf(k) ? t('online') : k);
     var item = App.row(App.chatName(c), sub, side, function () {
       if (!picked) { App.openChat(k); return; }
       if (picked[k]) delete picked[k]; else picked[k] = true;
@@ -188,7 +188,7 @@
             Object.keys(chats()).filter(listed).forEach(function (k) { if (!!chats()[k].archived === archived) picked[k] = true; });
             App.render();
           });
-          choice(panel, close, 'block', t(blocked ? 'unblock' : 'block'), 'danger', function () { block(chosen(), !blocked); });
+          if (!chosen().some(window.Groups.is)) choice(panel, close, 'block', t(blocked ? 'unblock' : 'block'), 'danger', function () { block(chosen(), !blocked); });
         });
       }));
   }
@@ -233,11 +233,11 @@
       });
       send.disabled = true;
       var rows = el('div', 'pickrows');
-      Object.keys(chats()).filter(function (k) { return !chats()[k].blocked; })
+      Object.keys(chats()).filter(function (k) { return !chats()[k].blocked && !(chats()[k].group && chats()[k].group.left); })
         .sort(function (a, b) { return lastTime(chats()[b]) - lastTime(chats()[a]); })
         .forEach(function (k) {
           var c = chats()[k];
-          var line = App.row(App.chatName(c), k, null, function () {
+          var line = App.row(App.chatName(c), c.group ? window.Groups.summary(k) : k, null, function () {
             if (to[k]) delete to[k]; else if (Object.keys(to).length < 5) to[k] = true;
             line.className = to[k] ? 'item picked' : 'item';
             send.disabled = !Object.keys(to).length;
@@ -262,7 +262,7 @@
         if (!words) return;
         chat.messages.filter(function (m) { return !m.deleted && m.text && m.text.toLowerCase().indexOf(words) >= 0; })
           .slice(-50).reverse().forEach(function (m) {
-            var line = add(el('div', 'found'), el('div', 'muted', (m.mine ? t('you') : App.chatName(chat)) + ' · ' + App.dateText(m.time)), el('div', '', m.text.slice(0, 140)));
+            var line = add(el('div', 'found'), el('div', 'muted', (m.mine ? t('you') : chat.group ? window.Groups.nameOf(m.from, m.fromName) : App.chatName(chat)) + ' · ' + App.dateText(m.time)), el('div', '', m.text.slice(0, 140)));
             line.onclick = function () {
               close();
               App.openChat(id);
