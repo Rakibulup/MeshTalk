@@ -18,7 +18,7 @@ class CallDevices {
 
     void ringback() {
         try {
-            tone = new ToneGenerator(AudioManager.STREAM_VOICE_CALL, 70);
+            tone = new ToneGenerator(AudioManager.STREAM_VOICE_CALL, 100);
             tone.startTone(ToneGenerator.TONE_SUP_RINGTONE);
         } catch (RuntimeException e) {
             tone = null; // the call still works without the tone

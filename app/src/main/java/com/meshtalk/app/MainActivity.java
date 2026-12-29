@@ -272,6 +272,8 @@ public class MainActivity extends Activity {
 
     @SuppressWarnings("deprecation")
     void showOverLock(boolean on) {
+        // the volume keys change the call's loudness while a call is on screen
+        setVolumeControlStream(on ? android.media.AudioManager.STREAM_VOICE_CALL : android.media.AudioManager.USE_DEFAULT_STREAM_TYPE);
         int flags = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
                 | WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
                 | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON;

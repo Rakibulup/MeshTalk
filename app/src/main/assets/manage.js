@@ -300,8 +300,30 @@
     });
   }
 
+  function calls() {
+    var all = [];
+    Object.keys(chats()).forEach(function (k) {
+      chats()[k].messages.forEach(function (m) { if (m.call && !m.deleted) all.push({ id: k, m: m }); });
+    });
+    all.sort(function (a, b) { return b.m.time - a.m.time; });
+    var box = el('div', 'list');
+    all.slice(0, 100).forEach(function (x) {
+      var c = chats()[x.id], m = x.m, missed = !m.mine && !m.call.answered;
+      var words = (missed ? t('missed') : t(m.mine ? 'outCall' : 'inCall')) + ' · ' + App.dayLabel(m.time, true) + ', ' + App.clockText(m.time);
+      var back = App.iconButton('round', m.call.video ? 'video' : 'phone', t(m.call.video ? 'video' : 'call'), function (e) {
+        e.stopPropagation();
+        window.Chat.call(x.id, !!m.call.video);
+      });
+      var item = App.row(App.chatName(c), words, back, function () { App.openChat(x.id); }, false, c.photo);
+      if (missed) item.className += ' missedcall';
+      box.appendChild(item);
+    });
+    if (!all.length) box.appendChild(el('p', 'muted empty', t('noCalls')));
+    return box;
+  }
+
   window.Manage = {
-    list: list, chips: chips, bar: bar, selecting: function () { return !!picked; },
+    calls: calls, list: list, chips: chips, bar: bar, selecting: function () { return !!picked; },
     back: function () {
       if (picked) { picked = null; App.render(); return true; }
       if (archived) { archived = false; App.render(); return true; }

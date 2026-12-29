@@ -75,7 +75,9 @@
         heard = Date.now();
         got = Math.max(got, Number(d.s) || 0);
         acked = Math.max(acked, Number(d.r) || 0);
-        if (typeof d.a === 'string' && d.a && d.a.length < 12000) {
+        var app = window.Android;
+        if (typeof d.a === 'string' && d.a && d.a.length < 12000 && app && app.callSound) app.callSound(d.a);
+        else if (typeof d.a === 'string' && d.a && d.a.length < 12000) {
           var bytes;
           try { bytes = atob(d.a); } catch (e) { return; }
           var buffer = out.createBuffer(1, bytes.length, RATE), data = buffer.getChannelData(0);

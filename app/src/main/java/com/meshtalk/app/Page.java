@@ -242,6 +242,16 @@ final class Page implements MeshCore.Ui {
             main(() -> core.webSpeaker(on, video));
         }
 
+        /** Speech of a relayed call (mu-law, 8 kHz), to be played like any phone call. */
+        @JavascriptInterface
+        public void callSound(String base64) {
+            if (base64 == null || base64.length() > 12_000) return;
+            try {
+                core.callSound(android.util.Base64.decode(base64, android.util.Base64.DEFAULT));
+            } catch (IllegalArgumentException ignored) {
+            }
+        }
+
         @JavascriptInterface
         public void ring(String name) {
             main(() -> core.ring(name));

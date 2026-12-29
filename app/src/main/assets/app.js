@@ -31,7 +31,7 @@
       forget: 'পেয়ারিং ও চ্যাট মুছুন', confirmForget: 'এই ফোনের পেয়ারিং ও চ্যাট মুছে যাবে।',
       reply: 'রিপ্লাই', copy: 'কপি', edit: 'এডিট', delMe: 'আমার থেকে মুছুন', delAll: 'সবার থেকে মুছুন', deleted: 'মেসেজটি মুছে ফেলা হয়েছে', edited: 'এডিট করা',
       editing: 'মেসেজ এডিট করছেন', you: 'আপনি', copied: 'কপি হয়েছে',
-      contacts: 'সেভ করা কন্টাক্ট', pin: 'পিন করুন', unpin: 'পিন সরান', mute: 'মিউট', unmute: 'আনমিউট', archive: 'আর্কাইভ', unarchive: 'আর্কাইভ থেকে ফেরান', archivedTitle: 'আর্কাইভ করা',
+      contacts: 'সেভ করা কন্টাক্ট', calls: 'কল', ringing: 'রিং হচ্ছে...', swipeUp: 'উপরে টানুন', noCalls: 'এখনো কোনো কল নেই', outCall: 'আপনি কল করেছেন', inCall: 'কল এসেছিল', pin: 'পিন করুন', unpin: 'পিন সরান', mute: 'মিউট', unmute: 'আনমিউট', archive: 'আর্কাইভ', unarchive: 'আর্কাইভ থেকে ফেরান', archivedTitle: 'আর্কাইভ করা',
       deleteChat: 'চ্যাট মুছুন', confirmDelete: 'বাছা চ্যাটের সব মেসেজ আপনার ফোন থেকে মুছে যাবে।', more: 'আরও', markRead: 'পড়া হয়েছে ধরুন', markUnread: 'না-পড়া করে রাখুন', selectAll: 'সব বাছুন',
       block: 'ব্লক করুন', unblock: 'আনব্লক', confirmBlock: 'ব্লক করলে তার মেসেজ ও কল আর আসবে না।', blockedTag: 'ব্লক করা', blockedList: 'ব্লক করা কন্টাক্ট', noneBlocked: 'কাউকে ব্লক করা নেই', youBlocked: 'আপনি এই কন্টাক্টকে ব্লক করেছেন',
       allChats: 'সব', unreadChats: 'না-পড়া', select: 'সিলেক্ট করুন', forward: 'ফরওয়ার্ড', forwarded: 'পাঠানো হচ্ছে', searchChat: 'চ্যাটে খুঁজুন', noResult: 'কিছু পাওয়া যায়নি', pinned: 'পিন করা মেসেজ',
@@ -78,7 +78,7 @@
       forget: 'Delete pairing and chat', confirmForget: 'This pairing and chat will be deleted.',
       reply: 'Reply', copy: 'Copy', edit: 'Edit', delMe: 'Delete for me', delAll: 'Delete for everyone', deleted: 'This message was deleted', edited: 'edited',
       editing: 'Editing message', you: 'You', copied: 'Copied',
-      contacts: 'Saved contacts', pin: 'Pin', unpin: 'Unpin', mute: 'Mute', unmute: 'Unmute', archive: 'Archive', unarchive: 'Unarchive', archivedTitle: 'Archived',
+      contacts: 'Saved contacts', calls: 'Calls', ringing: 'Ringing...', swipeUp: 'Swipe up', noCalls: 'No calls yet', outCall: 'Outgoing', inCall: 'Incoming', pin: 'Pin', unpin: 'Unpin', mute: 'Mute', unmute: 'Unmute', archive: 'Archive', unarchive: 'Unarchive', archivedTitle: 'Archived',
       deleteChat: 'Delete chat', confirmDelete: 'All messages of the selected chats will be deleted from your phone.', more: 'More', markRead: 'Mark as read', markUnread: 'Mark as unread', selectAll: 'Select all',
       block: 'Block', unblock: 'Unblock', confirmBlock: 'Their messages and calls will no longer arrive.', blockedTag: 'Blocked', blockedList: 'Blocked contacts', noneBlocked: 'Nobody is blocked', youBlocked: 'You blocked this contact',
       allChats: 'All', unreadChats: 'Unread', select: 'Select', forward: 'Forward', forwarded: 'Sending', searchChat: 'Search in chat', noResult: 'Nothing found', pinned: 'Pinned message',
@@ -526,7 +526,7 @@
     native('share', t('shareText') + ' ' + me.id + (site ? '\n' + site : ''));
   }
 
-  var VERSION = '0.16';
+  var VERSION = '0.17';
   // the name in two colours, in the language of the app
   function appWord() {
     var en = me.lang === 'en';
@@ -562,6 +562,9 @@
       start.onclick = newChatSheet;
       add(body, search, start, window.Manage.chips(), list);
       add(page, window.Manage.selecting() ? window.Manage.bar() : header(el('h1', '', t('chats')), iconButton('round', 'compose', t('newChat'), newChatSheet)), body);
+    },
+    calls: function (page) {
+      add(page, header(el('h1', '', t('calls'))), add(el('div', 'body'), window.Manage.calls()));
     },
     nearby: function (page) {
       var body = el('div', 'body');
@@ -719,9 +722,9 @@
     }
     var now = view.querySelector('.page');
     if (now && oldScroll && oldScroll.cls === 'page') now.scrollTop = oldScroll.top;
-    (window.WEB ? ['home', 'chats', 'settings'] : ['home', 'chats', 'nearby', 'settings']).forEach(function (name) {
+    (window.WEB ? ['home', 'chats', 'calls', 'settings'] : ['home', 'chats', 'calls', 'nearby', 'settings']).forEach(function (name) {
       var b = button(tab === name ? 'on' : '', t(name), function () { tab = name; window.Manage.reset(); render(); });
-      b.insertBefore(add(el('span', 'pill'), icon(name)), b.firstChild);
+      b.insertBefore(add(el('span', 'pill'), icon(name === 'calls' ? 'phone' : name)), b.firstChild);
       $('nav').appendChild(b);
     });
   }
@@ -764,6 +767,39 @@
     openChat(id);
   }
 
+  // Answer and reject are pushed upwards, so a touch in a pocket does neither.
+  function swiper(iconName, label, cls, action) {
+    var knob = iconButton('big ' + cls, iconName, label, null);
+    var box = add(el('div', 'control swiper'), add(el('div', 'arrows'), el('i'), el('i'), el('i')), knob, el('div', '', label), el('small', '', t('swipeUp')));
+    var from = null, moved = 0;
+    function begin(y) { from = y; moved = 0; box.className = 'control swiper held'; }
+    function drag(y) {
+      if (from === null) return;
+      moved = Math.max(0, from - y);
+      knob.style.transform = 'translateY(' + -Math.min(moved, 110) + 'px)';
+    }
+    function release() {
+      if (from === null) return;
+      from = null;
+      knob.style.transform = '';
+      box.className = 'control swiper';
+      if (moved > 70) action();
+    }
+    knob.addEventListener('touchstart', function (e) { begin(e.touches[0].clientY); }, { passive: true });
+    knob.addEventListener('touchmove', function (e) { e.preventDefault(); drag(e.touches[0].clientY); });
+    knob.addEventListener('touchend', release);
+    knob.addEventListener('touchcancel', function () { moved = 0; release(); });
+    knob.addEventListener('mousedown', function (e) {
+      begin(e.clientY);
+      function move(ev) { drag(ev.clientY); }
+      function up() { document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up); release(); }
+      document.addEventListener('mousemove', move);
+      document.addEventListener('mouseup', up);
+    });
+    knob.onclick = function (e) { if (e.detail === 0) action(); };   // keyboard and screen readers
+    return box;
+  }
+
   // ---- native voice call screen ----
   function showCall() {
     clearInterval(clock);
@@ -771,7 +807,7 @@
     screen.textContent = '';
     if (call.state === 'idle') { screen.className = 'hidden'; return; }
     screen.className = call.state;
-    var status = el('div', 'status', call.state === 'incoming' ? t('incoming') : call.state === 'outgoing' ? t('calling') : '0:00');
+    var status = el('div', 'status', call.state === 'incoming' ? t('incoming') : call.state === 'outgoing' ? t(call.ringing ? 'ringing' : 'calling') : '0:00');
     var known = Object.keys(chats).filter(function (k) { return chats[k].photo && (chats[k].name === call.name || chatName(chats[k]) === call.name); })[0];
     var face = add(el('div', 'face'), avatar(call.name || '?', false, known && chats[known].photo));
     var controls = el('div', 'controls');
@@ -780,8 +816,9 @@
     }
     var hangUp = function () { native('endCall'); };
     if (call.state === 'incoming') {
-      control('phone', t('reject'), 'red down', hangUp);
-      control('phone', t('accept'), 'green', function () { native('acceptCall'); });
+      controls.className += ' swipes';
+      controls.appendChild(swiper('phone', t('reject'), 'red down', hangUp));
+      controls.appendChild(swiper('phone', t('accept'), 'green', function () { native('acceptCall'); }));
     } else {
       if (call.state === 'active') control(call.muted ? 'micOff' : 'mic', t(call.muted ? 'muted' : 'mute'), call.muted ? 'active' : '', function () { native('mute', !call.muted); });
       control('phone', t('end'), 'red down', hangUp);
@@ -937,7 +974,7 @@
   };
 
   window.App = {
-    row: row, openChat: openChat, listTime: listTime,
+    row: row, swiper: swiper, openChat: openChat, listTime: listTime,
     ask: ask, isOnline: isOnline, statusOf: statusOf, refresh: refresh, visible: visible, dayLabel: dayLabel, ticks: ticks, jumpTo: jumpTo, me: me, t: t, el: el, add: add, button: button, icon: icon, avatar: avatar, iconButton: iconButton, byId: $, toast: toast,
     load: load, store: store, duration: duration, clockText: clockText, dateText: dateText, preview: preview, previewKind: previewKind, snippet: snippet, sheet: sheet, closeSheet: closeSheet,
     native: native, endpointOf: endpointOf, chatFor: chatFor, chatName: chatName, logCall: logCall, render: refresh, saveChats: saveChats,

@@ -292,3 +292,18 @@ input.range{accent-color:var(--teal);width:100%;margin:0 0 14px;padding:0}
 .pickrows{max-height:46vh;overflow-y:auto;margin:8px 0}
 .found{padding:10px 4px;border-bottom:1px solid var(--line)}
 .ic.huge-mark{width:52px;height:52px;color:var(--teal);display:block;margin:0 auto}
+
+/* answer and reject by swiping up */
+.controls.swipes{align-items:flex-end}
+.swiper small{display:block;font-size:11px;opacity:.6;margin-top:2px}
+.swiper .big{touch-action:none;cursor:grab;animation:bob 1.4s ease-in-out infinite;position:relative;z-index:2}
+.swiper.held .big{animation:none}
+.arrows{display:flex;flex-direction:column;align-items:center;height:44px;justify-content:flex-end;margin-bottom:14px}
+.arrows i{width:12px;height:12px;border-left:2px solid #fff;border-top:2px solid #fff;transform:rotate(45deg);margin-top:-3px;opacity:.15;animation:rise-arrow 1.4s infinite}
+.arrows i:nth-child(1){animation-delay:.4s}
+.arrows i:nth-child(2){animation-delay:.2s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes rise-arrow{0%,100%{opacity:.15}40%{opacity:.9}}
+#call.incoming .face .avatar,#call.outgoing .face .avatar{animation:halo 1.8s ease-out infinite}
+@keyframes halo{0%{box-shadow:0 0 0 0 rgba(255,255,255,.35)}100%{box-shadow:0 0 0 28px rgba(255,255,255,0)}}
+.item.missedcall .title{color:#e5484d}

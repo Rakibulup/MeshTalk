@@ -73,6 +73,7 @@ class MeshCore implements NearbyManager.Listener, NetClient.Listener {
 
     private Ui ui;
     private boolean visible;
+    private boolean ringing;   // the other phone says it is ringing
 
     private String callState = "idle"; // idle, outgoing, incoming, active
     private String callEndpoint;
@@ -513,18 +514,54 @@ class MeshCore implements NearbyManager.Listener, NetClient.Listener {
         notifier.clearChat(chatId);
     }
 
+    private boolean webBusy;   // a call that runs in the page
+    private boolean webLoud;   // ...with the loudspeaker chosen
+    private final Runnable reroute = () -> {
+        if (webBusy) voice.setSpeaker(webLoud);
+        else if (!callState.equals("idle")) voice.setSpeaker(speaker);
+    };
+
+    /** The page's own audio can move the sound to another speaker while it starts: put it back. */
+    private void reassert() {
+        for (int delay : new int[] {400, 1500, 4000}) handler.postDelayed(reroute, delay);
+    }
+
+    /** Earpiece for a voice call, loudspeaker for video or when asked: from the first ring on. */
+    private void aim() {
+        webBusy = true;
+        voice.route(true);
+        voice.setSpeaker(webLoud);
+        reassert();
+    }
+
+    void callSound(byte[] packed) {
+        voice.playClip(packed);
+    }
+
     void webCall(String state, boolean video) {
-        if (state.equals("outgoing")) devices.ringback();
-        if (state.equals("accepted")) notifier.clearCall(); // stop ringing
+        if (state.equals("outgoing")) {
+            webLoud = video;
+            aim();
+            devices.ringback();
+        }
+        if (state.equals("accepted")) {
+            notifier.clearCall(); // stop ringing
+            devices.stopRingback();
+            if (!webBusy) webLoud = video;
+            aim();
+        }
         if (state.equals("active")) {
+            if (!webBusy) webLoud = video;
             devices.stopRingback();
             devices.begin();
             if (video) devices.setProximity(false);
             MeshService.start(context, true);
-            voice.route(true);
-            voice.setSpeaker(video);
+            aim();
         }
         if (state.equals("idle")) {
+            webBusy = false;
+            handler.removeCallbacks(reroute);
+            voice.endClips();
             devices.end();
             voice.route(false);
             notifier.clearCall();
@@ -533,6 +570,7 @@ class MeshCore implements NearbyManager.Listener, NetClient.Listener {
     }
 
     void webSpeaker(boolean on, boolean video) {
+        webLoud = on;
         voice.setSpeaker(on);
         if (!video) devices.setProximity(!on);
     }
@@ -995,7 +1033,12 @@ class MeshCore implements NearbyManager.Listener, NetClient.Listener {
         callPeerId = deviceId;
         outgoing = true;
         signal(endpoint, "invite");
+        speaker = false;
+        ringing = false;
+        voice.route(true);
+        voice.setSpeaker(false);
         devices.ringback();
+        reassert();
         handler.postDelayed(ringTimeout, RING_MILLIS);
         emitCall("outgoing");
     }
@@ -1042,10 +1085,14 @@ class MeshCore implements NearbyManager.Listener, NetClient.Listener {
             callPeerId = peer.id;
             outgoing = false;
             handler.postDelayed(ringTimeout, RING_MILLIS);
+            signal(endpoint, "ringing");
             emitCall("incoming");
             notifier.call(peer.name, bangla() ? "ভয়েস কল আসছে" : "Incoming voice call");
         } else if (endpoint.equals(callEndpoint)) {
-            if (action.equals("accept") && callState.equals("outgoing")) {
+            if (action.equals("ringing") && callState.equals("outgoing")) {
+                ringing = true;
+                emitCall("outgoing");
+            } else if (action.equals("accept") && callState.equals("outgoing")) {
                 handler.removeCallbacks(ringTimeout);
                 openAudio();
             } else if (action.equals("end")) {
@@ -1061,6 +1108,8 @@ class MeshCore implements NearbyManager.Listener, NetClient.Listener {
         emitCall("active");
         MeshService.start(context, true);
         voice.start(callEndpoint, wideBand);
+        voice.setSpeaker(speaker);
+        reassert();
     }
 
     private void closeCall() {
@@ -1069,6 +1118,10 @@ class MeshCore implements NearbyManager.Listener, NetClient.Listener {
         boolean wasActive = callState.equals("active");
         logCall(wasActive);
         voice.stop();
+        voice.route(false);
+        handler.removeCallbacks(reroute);
+        speaker = false;
+        ringing = false;
         devices.end();
         muted = false;
         emitCall("idle");
@@ -1095,6 +1148,7 @@ class MeshCore implements NearbyManager.Listener, NetClient.Listener {
         callState = state;
         JSONObject event = json("call");
         put(event, "state", state);
+        put(event, "ringing", ringing);
         put(event, "name", callName);
         put(event, "id", callPeerId);
         put(event, "since", state.equals("active") ? callSince : 0);

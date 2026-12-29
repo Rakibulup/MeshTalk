@@ -28,9 +28,13 @@
   function gathered(pc) {
     return new Promise(function (resolve) {
       if (pc.iceGatheringState === 'complete') return resolve();
-      var done = function () { resolve(); };
-      pc.addEventListener('icegatheringstatechange', function () { if (pc.iceGatheringState === 'complete') done(); });
-      setTimeout(done, 3000);
+      var soon = null;
+      pc.addEventListener('icegatheringstatechange', function () { if (pc.iceGatheringState === 'complete') resolve(); });
+      // an address that works across the internet is enough: do not wait for the rest
+      pc.addEventListener('icecandidate', function (e) {
+        if (e.candidate && !soon && / typ (srflx|relay)/.test(e.candidate.candidate)) soon = setTimeout(resolve, 200);
+      });
+      setTimeout(resolve, 1800);
     });
   }
 
@@ -65,6 +69,7 @@
   function lite(c, tell) {
     if (call !== c || c.lite || !c.local) return;
     if (tell) send(c, { c: 'lite' });
+    App.store('lite:' + c.peer, Date.now());
     var pc = c.pc;
     c.remoteView = null;
     if (c.video) {
@@ -118,6 +123,7 @@
         if ((s === 'connected' || s === 'completed') && c.state !== 'active') {
           c.state = 'active';
           c.since = Date.now();
+          App.store('lite:' + c.peer, 0);
           android().webCall('active', c.video);
           show();
         } else if (s === 'failed' && c.answered) {
@@ -128,6 +134,11 @@
       };
       return pc;
     });
+  }
+
+  // How long a direct connection is given. Shorter when the last call with them could not make one.
+  function patience(c, usual) {
+    return Date.now() - App.load('lite:' + c.peer, 0) < 3600000 ? 1500 : usual;
   }
 
   function fail(c, error) {
@@ -158,6 +169,7 @@
     var c = call;
     if (!c || c.state !== 'incoming') return;
     c.state = 'connecting';
+    send(c, { c: 'accepted' });   // the caller hears of it at once, before anything is set up
     android().webCall('accepted', c.video);
     show();
     connectMedia(c).then(function (pc) {
@@ -170,7 +182,7 @@
       if (c.lite) return;
       c.answered = true;
       send(c, { c: 'answer', sdp: c.pc.localDescription.sdp });
-      later(c, 12000, function () { if (c.state !== 'active') lite(c, true); });
+      later(c, patience(c, 6000), function () { if (c.state !== 'active') lite(c, true); });
     }).catch(function (e) { fail(c, e); });
   }
 
@@ -209,15 +221,26 @@
       android().callScreen(true);
       android().ring(name);
       later(c, 40000, function () { if (c.state === 'incoming') end(false); });
+      send(c, { c: 'ringing' });
       show();
     } else if (call && call.cid === data.cid && call.peer === from) {
       var current = call;
-      if (data.c === 'answer' && current.state === 'outgoing') {
+      if (data.c === 'ringing' && current.state === 'outgoing') {
+        current.ringing = true;
+        show();
+      } else if (data.c === 'accepted' && current.state === 'outgoing') {
+        current.state = 'connecting';
+        android().webCall('accepted', current.video);
+        later(current, 25000, function () { if (current.state !== 'active') end(true, 'netCallFailed'); });
+        show();
+      } else if (data.c === 'answer' && current.outgoing && !current.described && current.state !== 'active') {
+        current.described = true;
+        if (current.state === 'outgoing') android().webCall('accepted', current.video);
         current.state = 'connecting';
         show();
         current.pc.setRemoteDescription({ type: 'answer', sdp: data.sdp }).then(function () {
           current.answered = true;
-          later(current, 7000, function () { if (current.state !== 'active') lite(current, true); });
+          later(current, patience(current, 5000), function () { if (current.state !== 'active') lite(current, true); });
         }).catch(function (e) { if (!current.lite) fail(current, e); });
       } else if (data.c === 'lite' && current.state !== 'incoming') {
         lite(current, false);
@@ -255,7 +278,7 @@
     if (!c) { screen.className = 'hidden'; return; }
     var video = c.video && c.remoteView && c.state === 'active';
     screen.className = c.state + (video ? ' video' : '');
-    var label = c.state === 'incoming' ? t(c.video ? 'incomingVideo' : 'incoming') : c.state === 'outgoing' ? t('calling') : t('connecting');
+    var label = c.state === 'incoming' ? t(c.video ? 'incomingVideo' : 'incoming') : c.state === 'outgoing' ? t(c.ringing ? 'ringing' : 'calling') : t('connecting');
     var status = App.el('div', 'status', label);
     var controls = App.el('div', 'controls');
     function control(icon, text, cls, action) {
@@ -263,8 +286,9 @@
     }
     var hangUp = function () { end(true); };
     if (c.state === 'incoming') {
-      control('phone', t('reject'), 'red down', hangUp);
-      control(c.video ? 'video' : 'phone', t('accept'), 'green', accept);
+      controls.className += ' swipes';
+      controls.appendChild(App.swiper('phone', t('reject'), 'red down', hangUp));
+      controls.appendChild(App.swiper(c.video ? 'video' : 'phone', t('accept'), 'green', accept));
     } else {
       if (c.local) {
         control(c.muted ? 'micOff' : 'mic', t(c.muted ? 'muted' : 'mute'), c.muted ? 'active' : '', function () {

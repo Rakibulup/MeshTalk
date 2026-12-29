@@ -88,12 +88,76 @@ class VoiceCall {
         audio.setMode(call ? AudioManager.MODE_IN_COMMUNICATION : AudioManager.MODE_NORMAL);
     }
 
+    // ---- speech of a relayed call, handed over by the page in small pieces ----
+
+    private final java.util.concurrent.ExecutorService clips = java.util.concurrent.Executors.newSingleThreadExecutor();
+    private final java.util.concurrent.atomic.AtomicInteger waiting = new java.util.concurrent.atomic.AtomicInteger();
+    private volatile int generation;
+    private AudioTrack clipTrack; // used on the clips thread only
+
+    void playClip(byte[] packed) {
+        if (waiting.get() > 9600) return; // more than a second behind: drop, do not lag
+        waiting.addAndGet(packed.length);
+        final int mine = generation;
+        clips.execute(() -> {
+            try {
+                if (mine != generation) return;
+                if (clipTrack == null) {
+                    clipTrack = speechTrack(8000, 4000);
+                    clipTrack.play();
+                }
+                short[] pcm = new short[packed.length];
+                for (int i = 0; i < packed.length; i++) pcm[i] = decode(packed[i]);
+                clipTrack.write(pcm, 0, pcm.length);
+            } catch (RuntimeException e) {
+                // no speaker right now: the call goes on
+            } finally {
+                waiting.addAndGet(-packed.length);
+            }
+        });
+    }
+
+    void endClips() {
+        generation++;
+        clips.execute(() -> {
+            if (clipTrack != null) clipTrack.release();
+            clipTrack = null;
+        });
+    }
+
+    private static AudioTrack speechTrack(int rate, int atLeast) {
+        int size = Math.max(AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO,
+                AudioFormat.ENCODING_PCM_16BIT), atLeast);
+        return new AudioTrack(
+                new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                        .build(),
+                new AudioFormat.Builder()
+                        .setSampleRate(rate)
+                        .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                        .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                        .build(),
+                size, AudioTrack.MODE_STREAM, AudioManager.AUDIO_SESSION_ID_GENERATE);
+    }
+
     void setMuted(boolean on) {
         muted = on;
     }
 
     void setSpeaker(boolean on) {
         if (Build.VERSION.SDK_INT >= 31) {
+            // a headset, if one is connected, comes before the earpiece
+            if (!on) {
+                for (AudioDeviceInfo device : audio.getAvailableCommunicationDevices()) {
+                    int type = device.getType();
+                    if (type == AudioDeviceInfo.TYPE_WIRED_HEADSET || type == AudioDeviceInfo.TYPE_WIRED_HEADPHONES
+                            || type == AudioDeviceInfo.TYPE_USB_HEADSET || type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO) {
+                        audio.setCommunicationDevice(device);
+                        return;
+                    }
+                }
+            }
             int wanted = on ? AudioDeviceInfo.TYPE_BUILTIN_SPEAKER : AudioDeviceInfo.TYPE_BUILTIN_EARPIECE;
             for (AudioDeviceInfo device : audio.getAvailableCommunicationDevices()) {
                 if (device.getType() == wanted) {
@@ -142,19 +206,7 @@ class VoiceCall {
         AudioTrack track = null;
         final int RATE = current.rate, FRAME = current.frame;
         try {
-            int size = Math.max(AudioTrack.getMinBufferSize(RATE, AudioFormat.CHANNEL_OUT_MONO,
-                    AudioFormat.ENCODING_PCM_16BIT), FRAME * 8);
-            track = new AudioTrack(
-                    new AudioAttributes.Builder()
-                            .setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
-                            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                            .build(),
-                    new AudioFormat.Builder()
-                            .setSampleRate(RATE)
-                            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                            .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
-                            .build(),
-                    size, AudioTrack.MODE_STREAM, AudioManager.AUDIO_SESSION_ID_GENERATE);
+            track = speechTrack(RATE, FRAME * 8);
             track.play();
             byte[] packed = new byte[FRAME];
             short[] pcm = new short[FRAME];
