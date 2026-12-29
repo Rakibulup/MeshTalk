@@ -516,10 +516,12 @@ class MeshCore implements NearbyManager.Listener, NetClient.Listener {
 
     private boolean webBusy;   // a call that runs in the page
     private boolean webLoud;   // ...with the loudspeaker chosen
-    private final Runnable reroute = () -> {
+    private final Runnable reroute = this::routeAgain;
+
+    private void routeAgain() {
         if (webBusy) voice.setSpeaker(webLoud);
         else if (!callState.equals("idle")) voice.setSpeaker(speaker);
-    };
+    }
 
     /** The page's own audio can move the sound to another speaker while it starts: put it back. */
     private void reassert() {
