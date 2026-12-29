@@ -7,12 +7,14 @@
     '❤️ 🧡 💛 💚 💙 💜 🖤 💔 💕 💯 🔥 ✨ ⭐ 🎉 🎊 🎂 🎁 🌹 🌺 🌸 🌞 🌙 ☔ ⚡ 🍎 🍌 🥭 🍚 🍛 🍔 🍕 ☕ 🍵 ⚽ 🏏 🎮 🎵 📷 📞 💻 🏠 🚗 ✈️ ✅ ❌ ❓').split(' ');
   var QUICK = ['❤️', '😂', '😮', '😢', '🙏', '👍'];
 
+  var picked = null;   // message id -> true while several are being selected
   var replyTo = null, editing = null, emojiOpen = false, preset = null;
   var recording = null, player = null, playingId = null;
   var typers = {}, lastTyping = 0;
   var stick = true, jump = false, seen = 0;   // stick: the newest message is in view
 
   function reset() {
+    picked = null;
     replyTo = editing = preset = null;
     emojiOpen = false;
     stick = true;
@@ -24,6 +26,7 @@
   function back() {
     if (closeViewer()) return true;
     if (App.openId() === null) return false;
+    if (picked) { picked = null; App.render(); return true; }
     if (recording) { stopRecording(false); App.render(); return true; }
     if (emojiOpen || replyTo || editing) {
       if (editing) preset = '';
@@ -36,6 +39,7 @@
   }
 
   function call(id, video) {
+    if (window.Manage.blocked(id)) { App.toast(t('youBlocked')); return; }
     var chat = App.chats()[id];
     var near = !!App.endpointOf(id);
     if (!video && near) App.native('call', id);
@@ -53,7 +57,7 @@
   }
   function indicator() {
     var id = App.openId(), box = App.byId('typing');
-    if (!id || !box) return;
+    if (!id || !box || !App.byId('peerStatus')) return;
     var state = typers[id] && typers[id].until > Date.now() ? typers[id].what : null;
     var status = App.byId('peerStatus');
     status.textContent = state ? t(state === 'voice' ? 'isRecording' : 'isTyping') : status.getAttribute('data-normal');
@@ -435,15 +439,11 @@
         panel.appendChild(bar);
       }
       if (!m.deleted) item('reply', t('reply'), '', function () { startReply(m); });
-      if (m.text) item('copy', t('copy'), '', function () {
-        var box = el('textarea');
-        box.value = m.text;
-        document.body.appendChild(box);
-        box.select();
-        document.execCommand('copy');
-        document.body.removeChild(box);
-        App.toast(t('copied'));
-      });
+      item('check', t('select'), '', function () { picked = {}; picked[m.id] = true; emojiOpen = false; replyTo = editing = null; App.render(); });
+      if (!m.deleted && !m.call) item('forward', t('forward'), '', function () { window.Manage.forward([m]); });
+      var pinned = App.chats()[id].pin === m.id;
+      if (!m.deleted && !m.call) item('pin', t(pinned ? 'unpin' : 'pin'), '', function () { window.Msg.pin(id, m, !pinned); });
+      if (m.text) item('copy', t('copy'), '', function () { copy(m.text); });
       if (m.mine && m.text && !m.deleted && !m.call) item('edit', t('edit'), '', function () {
         editing = m;
         replyTo = null;
@@ -454,6 +454,69 @@
       if (m.mine && !m.deleted && !m.call) item('trash', t('delAll'), 'danger', function () { window.Msg.remove(id, m, true); });
       item('trash', t('delMe'), 'danger', function () { window.Msg.remove(id, m, false); });
     });
+  }
+
+  function copy(text) {
+    var box = el('textarea');
+    box.value = text;
+    document.body.appendChild(box);
+    box.select();
+    document.execCommand('copy');
+    document.body.removeChild(box);
+    App.toast(t('copied'));
+  }
+
+  // ---- several messages at once ----
+  function chosen(chat) { return chat.messages.filter(function (m) { return picked[m.id]; }); }
+  function selectionBar(id, chat) {
+    var list = chosen(chat);
+    var words = list.filter(function (m) { return !m.deleted && m.text; });
+    function done() { picked = null; App.render(); }
+    function tool(iconName, label, action) { return App.iconButton('round plain', iconName, label, action); }
+    function erase(everyone) {
+      picked = null;
+      list.forEach(function (m) { window.Msg.remove(id, m, everyone); });
+      App.render();
+    }
+    return add(el('div', 'top selbar'), tool('close', t('reject'), done), el('h2', 'grow', String(list.length)),
+      words.length ? tool('copy', t('copy'), function () { copy(words.map(function (m) { return m.text; }).join('\n')); done(); }) : null,
+      tool('forward', t('forward'), function () { done(); window.Manage.forward(list); }),
+      tool('trash', t('delMe'), function () {
+        if (!list.length) return;
+        var mine = list.every(function (m) { return m.mine && !m.call && !m.deleted; });
+        App.sheet(function (panel, close) {
+          function item(label, everyone) {
+            var line = add(el('button', 'choice danger'), App.icon('trash'), el('span', '', label));
+            line.onclick = function () { close(); erase(everyone); };
+            panel.appendChild(line);
+          }
+          if (mine) item(t('delAll'), true);
+          item(t('delMe'), false);
+        });
+      }));
+  }
+
+  // Words, with web addresses that can be touched.
+  function linked(text) {
+    var box = el('span', 'body-text');
+    String(text).split(/(https?:\/\/[^\s<>"]+)/i).forEach(function (part, i) {
+      if (!part) return;
+      if (i % 2 === 0) { box.appendChild(document.createTextNode(part)); return; }
+      var link = el('span', 'link', part);
+      link.onclick = function () { window.Manage.openLink(part); };
+      box.appendChild(link);
+    });
+    return box;
+  }
+
+  // Bring one message into view and light it up.
+  function show(messageId) {
+    var target = document.querySelector('[data-id="' + String(messageId).replace(/[^\w~-]/g, '') + '"]');
+    if (!target) return;
+    target.scrollIntoView({ block: 'center' });
+    target.className = target.className.replace(' flash', '');
+    void target.offsetWidth;
+    target.className += ' flash';
   }
 
   // Swipe right to reply, press and hold for everything else.
@@ -494,12 +557,7 @@
       var quoted = String(m.reply.text).replace(/^(\uD83D\uDCF7|\uD83C\uDFA4) /, '');
       var kind = m.reply.kind || (quoted === m.reply.text ? '' : m.reply.text.charCodeAt(1) === 0xDCF7 ? 'image' : 'voice');
       var q = add(el('div', 'quote'), el('b', '', m.reply.fromMe ? t('you') : App.chatName(chat)), App.snippet('', quoted, kind));
-      q.onclick = function () {
-        var target = document.querySelector('[data-id="' + String(m.reply.id).replace(/[^\w~-]/g, '') + '"]');
-        if (!target) return;
-        target.scrollIntoView({ block: 'center' });
-        target.className += ' flash';
-      };
+      q.onclick = function () { show(m.reply.id); };
       bubble.appendChild(q);
     }
     if (m.image) {
@@ -525,7 +583,7 @@
       words.appendChild(el('span', 'body-text', App.preview(m)));
       add(bubble, add(el('div', 'voice'), mark, words));
     } else {
-      bubble.appendChild(el('span', 'body-text', App.preview(m)));
+      bubble.appendChild(m.deleted ? el('span', 'body-text', App.preview(m)) : linked(m.text));
     }
     bubble.className += m.image ? ' hasphoto' : m.audio ? ' hasvoice' : '';
     var meta = el('small', 'meta');
@@ -539,12 +597,23 @@
       bubble.appendChild(chip);
       wrap.className += ' reacted';
     }
-    gestures(bubble, id, m);
+    if (picked) {
+      wrap.className += picked[m.id] ? ' selecting picked' : ' selecting';
+      wrap.onclick = function () {
+        if (picked[m.id]) delete picked[m.id]; else picked[m.id] = true;
+        if (!Object.keys(picked).length) picked = null;
+        App.render();
+      };
+    } else gestures(bubble, id, m);
     return add(wrap, bubble);
   }
 
   function composer(id) {
     var box = el('div', 'composer-area');
+    if (window.Manage.blocked(id)) {
+      add(box, add(el('div', 'blockedbar'), el('div', 'muted', t('youBlocked')), App.button('btn', t('unblock'), function () { window.Manage.block([id], false); })));
+      return box;
+    }
     if (recording && recording.recorder) {
       var time = el('div', 'grow rectime', t('recording') + '  ' + App.duration(Math.floor((Date.now() - recording.start) / 1000)));
       time.id = 'rectime';
@@ -617,7 +686,7 @@
   function render(view, id, draft, focused, oldScroll) {
     var chat = App.chats()[id];
     var online = !!App.endpointOf(id), active = App.isOnline(id);
-    var reach = online || window.Net.ready() || !!(window.Android && window.Android.reach);
+    var reach = !chat.blocked && (online || window.Net.ready() || !!(window.Android && window.Android.reach));
     var normal = App.statusOf(id);
     var status = el('div', active ? 'muted now' : 'muted', normal);
     status.id = 'peerStatus';
@@ -668,7 +737,15 @@
     var area = composer(id);
     var body = add(el('div', 'chatbody'), list, down);
     dress(id, chat, body, area, top);
-    add(view, top, body, area);
+    var banner = null, held = chat.pin && chat.messages.filter(function (m) { return m.id === chat.pin && !m.deleted; })[0];
+    if (held) {
+      banner = add(el('div', 'pinbar theme-' + ((chat.theme || {}).c || 'teal').replace(/\W/g, '')), App.icon('pin'),
+        add(el('div', 'grow'), el('b', '', t('pinned')), App.snippet('muted', App.preview(held), App.previewKind(held))),
+        App.iconButton('round plain', 'close', t('unpin'), function (e) { e.stopPropagation(); window.Msg.pin(id, held, false); }));
+      banner.onclick = function () { show(held.id); };
+    }
+    add(view, picked ? selectionBar(id, chat) : top, banner, body, picked ? null : area);
+    if (picked) top = null;
     var input = App.byId('input');
     if (input) {
       input.value = preset !== null ? preset : draft || '';
@@ -690,5 +767,5 @@
     if (list && stick) list.scrollTop = list.scrollHeight;
   });
 
-  window.Chat = { render: render, themeSheet: themeSheet, wall: setWall, view: view, bottom: function () { jump = true; }, reset: reset, back: back, typing: typing, media: media, call: call };
+  window.Chat = { render: render, show: show, themeSheet: themeSheet, wall: setWall, view: view, bottom: function () { jump = true; }, reset: reset, back: back, typing: typing, media: media, call: call };
 })();

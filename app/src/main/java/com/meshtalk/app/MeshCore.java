@@ -179,6 +179,14 @@ class MeshCore implements NearbyManager.Listener, NetClient.Listener {
         prefs.edit().putString("id", id).putString("name", name).putString("lang", lang).apply();
     }
 
+    void setBlocked(String ids) {
+        prefs.edit().putString("blocked", "," + ids + ",").apply();
+    }
+
+    private boolean isBlocked(String deviceId) {
+        return prefs.getString("blocked", "").contains("," + deviceId + ",");
+    }
+
     private String myId() {
         return prefs.getString("id", "");
     }
@@ -967,7 +975,7 @@ class MeshCore implements NearbyManager.Listener, NetClient.Listener {
         put(event, "at", System.currentTimeMillis());
         keepOrEmit(event);
         // The page notifies with the readable text. Without a page only "new message" can be shown.
-        if (ui == null && packet.optBoolean("n")) notifier.message(name, bangla() ? "নতুন মেসেজ" : "New message");
+        if (ui == null && packet.optBoolean("n") && !isBlocked(packet.optString("src"))) notifier.message(name, bangla() ? "নতুন মেসেজ" : "New message");
     }
 
     private void status(String messageId, String value) {
@@ -1025,7 +1033,7 @@ class MeshCore implements NearbyManager.Listener, NetClient.Listener {
         Peer peer = peers.get(endpoint);
         if (peer == null) return;
         if (action.equals("invite")) {
-            if (!callState.equals("idle")) {
+            if (!callState.equals("idle") || isBlocked(peer.id)) {
                 signal(endpoint, "end");
                 return;
             }

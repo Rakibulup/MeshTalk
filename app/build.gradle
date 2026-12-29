@@ -14,7 +14,7 @@ android {
         minSdk 21        // Android 5.0
         targetSdk 36     // Android 16
         versionCode((System.getenv('VERSION_CODE') ?: '11').toInteger())
-        versionName '0.15.0'
+        versionName '0.16.0'
     }
 
     // The same signing key every time, so a new APK installs over the old one.

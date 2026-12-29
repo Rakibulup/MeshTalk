@@ -69,6 +69,7 @@
 
   // ---- sending ----
   function queue(to, data, options) {
+    if (window.Manage.blocked(to)) return;
     options = options || {};
     outbox.push({ id: options.id || newId(), to: to, ref: options.ref || null, data: data || null,
       part: options.part, notify: !!options.notify });
@@ -281,10 +282,10 @@
   // ---- receiving ----
   function announce(from, chat, message) {
     if (App.openId() !== from || !App.visible()) chat.unread++;
-    if (App.openId() !== from) App.toast(App.chatName(chat) + ': ' + App.preview(message).slice(0, 60));
+    if (App.openId() !== from && !chat.muted) App.toast(App.chatName(chat) + ': ' + App.preview(message).slice(0, 60));
     window.Chat.typing(from, 'stop');
-    if (App.visible()) sound('in');   // otherwise the notification makes the sound
-    if (window.Android) window.Android.notifyMessage(from, App.chatName(chat), App.preview(message), chat.photo || '');
+    if (App.visible() && !chat.muted) sound('in');   // otherwise the notification makes the sound
+    if (window.Android && !chat.muted) window.Android.notifyMessage(from, App.chatName(chat), App.preview(message), chat.photo || '');
     changed();
   }
   function arrived(from, data, extra) {
@@ -389,11 +390,29 @@
     });
   }
 
+  function pin(chatId, message, on) {
+    var chat = App.chats()[chatId];
+    chat.pinAt = Date.now();
+    if (on) chat.pin = message.id; else delete chat.pin;
+    changed();
+    control(chatId, { k: 'pin', id: message.id, on: on, at: chat.pinAt });
+  }
+  function pinArrived(from, data) {
+    var chat = App.chats()[from], at = when(data.at);
+    if (!chat || at <= (chat.pinAt || 0) || !find(from, data.id)) return;
+    chat.pinAt = at;
+    if (data.on) chat.pin = data.id; else if (chat.pin === data.id) delete chat.pin;
+    changed();
+  }
+
   function incoming(from, data, age) {
+    if (window.Manage.blocked(from)) return Promise.resolve();
     if (data.k === 'msg') {
       if (ownedBy(from, data.id) && typeof data.text === 'string' && !find(from, data.id)) arrived(from, data, { text: data.text.slice(0, 2000) });
     } else if (data.k === 'read') {
       wasRead(from, data.ids);
+    } else if (data.k === 'pin') {
+      pinArrived(from, data);
     } else if (data.k === 'theme') {
       themeArrived(from, data);
     } else if (data.k === 'voice' || data.k === 'image' || data.k === 'wall') {
@@ -449,7 +468,9 @@
 
   window.Msg = {
     sharePhoto: sharePhoto, sendText: sendText, sendVoice: sendVoice, sendImage: sendImage, edit: edit, remove: remove, react: react,
-    incoming: incoming, readUp: readUp, sendTheme: sendTheme, sendWall: sendWall, fromMesh: fromMesh, flush: flush, stored: stored, status: status, clearChat: clearChat,
+    incoming: incoming, readUp: readUp, pin: pin,
+    // nothing more is to be sent to this person
+    forget: function (to) { outbox = outbox.filter(function (x) { return x.to !== to; }); save(); }, sendTheme: sendTheme, sendWall: sendWall, fromMesh: fromMesh, flush: flush, stored: stored, status: status, clearChat: clearChat,
     netReset: function () { inflight = {}; },
     paired: function (id) { return !!Net.known(id); },
     audio: function (id) { return idb('audio', 'get', id); },
@@ -472,7 +493,7 @@
       flush();
     },
     typing: function (to, what) {
-      if (!window.Android) return;
+      if (!window.Android || window.Manage.blocked(to)) return;
       if (App.endpointOf(to)) window.Android.rtcSend(to, JSON.stringify({ k: 'typing', what: what }));
       else if (Net.ready()) Net.send(to, 'live', { k: 'typing', what: what });
     }

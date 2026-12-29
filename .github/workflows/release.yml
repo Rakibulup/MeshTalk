@@ -43,7 +43,8 @@ jobs:
           SUB=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
             "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" |
             node -e 'console.log(JSON.parse(require("fs").readFileSync(0)).result.subdomain)')
-          echo "SERVER_URL=https://meshtalk.$SUB.workers.dev" >> "$GITHUB_ENV"
+          echo "SERVER_URL=https://kothajal.$SUB.workers.dev" >> "$GITHUB_ENV"
+          echo "OLD_URL=https://meshtalk.$SUB.workers.dev" >> "$GITHUB_ENV"
 
       # Anek Bangla (SIL Open Font License), packed by Fontsource
       - name: Add the Bangla font
@@ -58,8 +59,9 @@ jobs:
           cp package/LICENSE "$assets/anek-LICENSE.txt" || true
 
       - name: Write the server address into the app
-        if: env.SERVER_URL != ''
-        run: echo "window.MESHTALK_SERVER = '$SERVER_URL';" > app/src/main/assets/config.js
+        run: |
+          echo "window.MESHTALK_SERVER = '$SERVER_URL';" > app/src/main/assets/config.js
+          echo "window.APP_BUILD = $((100 + GITHUB_RUN_NUMBER));" >> app/src/main/assets/config.js
 
       - name: Switch on Android push
         if: env.GOOGLE_SERVICES_JSON != ''
@@ -95,12 +97,16 @@ jobs:
         run: |
           cp MeshTalk.apk app/src/main/assets/MeshTalk.apk
           cp MeshTalk.apk app/src/main/assets/Kothajal.apk
-          npx --yes wrangler@4 deploy
+          npx --yes wrangler@4 deploy --var APP_BUILD:$((100 + GITHUB_RUN_NUMBER)) \
+            --var APP_VERSION:"$(grep -oP "versionName '\K[0-9.]+" app/build.gradle)"
+          node server/check.mjs "$SERVER_URL"
           if [ -n "$FCM_SERVICE_ACCOUNT" ]; then
             printf '%s' "$FCM_SERVICE_ACCOUNT" | npx --yes wrangler@4 secret put FCM_SERVICE_ACCOUNT
           fi
+          npx --yes wrangler@4 deploy -c server/old.toml
+          node server/check.mjs "$OLD_URL"
           {
-            echo "### MeshTalk is online"
+            echo "### Kothajal is online"
             echo "Web: $SERVER_URL"
             echo "APK: $SERVER_URL/Kothajal.apk"
           } >> "$GITHUB_STEP_SUMMARY"

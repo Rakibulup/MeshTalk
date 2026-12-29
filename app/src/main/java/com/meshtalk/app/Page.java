@@ -257,6 +257,24 @@ final class Page implements MeshCore.Ui {
             main(() -> core.clearNotice(chatId));
         }
 
+        /** Web addresses open in the phone's own browser, never inside this page. */
+        @JavascriptInterface
+        public void openUrl(String url) {
+            if (url == null || !url.matches("(?i)https?://.+")) return;
+            main(() -> {
+                if (screen == null) return;
+                try {
+                    screen.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)));
+                } catch (android.content.ActivityNotFoundException ignored) {
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void blocked(String ids) {
+            main(() -> core.setBlocked(ids));
+        }
+
         @JavascriptInterface
         public void share(String text) {
             main(() -> {

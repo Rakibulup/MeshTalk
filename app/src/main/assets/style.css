@@ -265,3 +265,30 @@ input.range{accent-color:var(--teal);width:100%;margin:0 0 14px;padding:0}
 .about .word{font-size:28px;font-weight:700}
 .about p{margin:8px 0}
 .about .maker{font-weight:700;margin:14px 0}
+
+/* looking after chats */
+.selbar h2{margin:0 0 0 8px;font-size:19px;text-align:left}
+.selbar .round{margin-left:0}
+.item.picked,.srow.picked{background:var(--soft);border-radius:14px}
+.marks{display:flex;align-items:center;justify-content:flex-end;min-height:18px}
+.marks .ic.mini{width:14px;height:14px;margin-left:5px;color:var(--muted)}
+.marks .badge{margin-left:6px}
+.srow.archive{cursor:pointer}
+.srow.archive .ic.lead{width:22px;height:22px;margin:0 14px 0 10px;color:var(--teal)}
+.chips{display:flex;margin:6px 0}
+.chip{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:16px;padding:6px 14px;margin-right:8px;font-size:13px}
+.chip.on{background:rgba(18,184,166,.16);color:var(--teal);border-color:transparent;font-weight:bold}
+.line.selecting{cursor:pointer}
+.line.selecting .msg{pointer-events:none}
+.line.selecting.picked{background:var(--tint,rgba(18,184,166,.18));border-radius:12px}
+.pinbar{display:flex;align-items:center;background:var(--card);border-bottom:1px solid var(--line);padding:6px 8px 6px 14px;cursor:pointer}
+.pinbar>.ic{width:18px;height:18px;color:var(--teal);margin-right:10px;flex:none}
+.pinbar .grow{min-width:0}
+.pinbar .muted{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pinbar b{font-size:12px;color:var(--teal)}
+.blockedbar{display:flex;flex-direction:column;align-items:center;padding:12px}
+.blockedbar .btn{margin-top:8px}
+.link{color:var(--teal);text-decoration:underline;word-break:break-all}
+.pickrows{max-height:46vh;overflow-y:auto;margin:8px 0}
+.found{padding:10px 4px;border-bottom:1px solid var(--line)}
+.ic.huge-mark{width:52px;height:52px;color:var(--teal);display:block;margin:0 auto}

@@ -1,5 +1,5 @@
 # Cloudflare Worker: the server and the web app together.
-name = "meshtalk"
+name = "kothajal"
 main = "server/worker.js"
 compatibility_date = "2026-01-01"
 

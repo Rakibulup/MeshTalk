@@ -134,10 +134,10 @@
   // Tell the server whether the app is open in front of the user, and ask who else is.
   var seen = {}, beats = 0, told = '';
   function announce() {
-    if (ready) serverSend({ t: 'presence', on: App.visible(), hide: !App.load('showSeen', true) });
+    if (ready) serverSend({ t: 'presence', on: App.visible(), hide: !App.load('showSeen', true), block: window.Manage.blockedIds() });
   }
   function ask() {
-    var ids = Object.keys(App.chats()).slice(0, 100);
+    var ids = Object.keys(App.chats()).filter(function (k) { return !App.chats()[k].blocked; }).slice(0, 100);
     if (ready && ids.length && App.visible()) serverSend({ t: 'seen', ids: ids });
   }
   setInterval(function () {
@@ -167,6 +167,7 @@
       announce();
       ask();
       App.render();
+      if (m.app) window.Manage.newest(m.app);
     } else if (m.t === 'denied') {
       ready = false;
       App.toast(t(m.reason === 'key' ? 'badKey' : m.reason === 'taken' ? 'idTaken' : 'netFailed'));

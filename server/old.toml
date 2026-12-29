@@ -1,0 +1,16 @@
+# The old address, kept working. Deployed after the main Worker.
+name = "meshtalk"
+main = "old.js"
+compatibility_date = "2026-01-01"
+
+[[services]]
+binding = "NEW"
+service = "kothajal"
+
+[[durable_objects.bindings]]
+name = "HUB"
+class_name = "Hub"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Hub"]

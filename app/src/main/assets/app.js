@@ -31,7 +31,11 @@
       forget: 'পেয়ারিং ও চ্যাট মুছুন', confirmForget: 'এই ফোনের পেয়ারিং ও চ্যাট মুছে যাবে।',
       reply: 'রিপ্লাই', copy: 'কপি', edit: 'এডিট', delMe: 'আমার থেকে মুছুন', delAll: 'সবার থেকে মুছুন', deleted: 'মেসেজটি মুছে ফেলা হয়েছে', edited: 'এডিট করা',
       editing: 'মেসেজ এডিট করছেন', you: 'আপনি', copied: 'কপি হয়েছে',
-      contacts: 'সেভ করা কন্টাক্ট', appName: 'কথাজাল', version: 'ভার্সন', madeBy: 'তৈরি করেছেন রাকিবুল (তন্ময়)',
+      contacts: 'সেভ করা কন্টাক্ট', pin: 'পিন করুন', unpin: 'পিন সরান', mute: 'মিউট', unmute: 'আনমিউট', archive: 'আর্কাইভ', unarchive: 'আর্কাইভ থেকে ফেরান', archivedTitle: 'আর্কাইভ করা',
+      deleteChat: 'চ্যাট মুছুন', confirmDelete: 'বাছা চ্যাটের সব মেসেজ আপনার ফোন থেকে মুছে যাবে।', more: 'আরও', markRead: 'পড়া হয়েছে ধরুন', markUnread: 'না-পড়া করে রাখুন', selectAll: 'সব বাছুন',
+      block: 'ব্লক করুন', unblock: 'আনব্লক', confirmBlock: 'ব্লক করলে তার মেসেজ ও কল আর আসবে না।', blockedTag: 'ব্লক করা', blockedList: 'ব্লক করা কন্টাক্ট', noneBlocked: 'কাউকে ব্লক করা নেই', youBlocked: 'আপনি এই কন্টাক্টকে ব্লক করেছেন',
+      allChats: 'সব', unreadChats: 'না-পড়া', select: 'সিলেক্ট করুন', forward: 'ফরওয়ার্ড', forwarded: 'পাঠানো হচ্ছে', searchChat: 'চ্যাটে খুঁজুন', noResult: 'কিছু পাওয়া যায়নি', pinned: 'পিন করা মেসেজ',
+      updateTitle: 'নতুন আপডেট এসেছে', updateText: 'নামিয়ে আগের অ্যাপের ওপরই ইনস্টল করুন। চ্যাট মুছবে না।', updateNow: 'আপডেট করুন', later: 'পরে', appName: 'কথাজাল', version: 'ভার্সন', madeBy: 'তৈরি করেছেন রাকিবুল (তন্ময়)',
       aboutText: 'ইন্টারনেট থাকুক বা না থাকুক, কথা চলবে। কাছের ফোনের সাথে সরাসরি, দূরের মানুষের সাথে ইন্টারনেটে মেসেজ, ছবি, ভয়েস, অডিও ও ভিডিও কল।', active: 'অ্যাক্টিভ', justNow: 'এইমাত্র অ্যাক্টিভ ছিলেন', minAgo: ' মিনিট আগে অ্যাক্টিভ', hourAgo: ' ঘণ্টা আগে অ্যাক্টিভ', lastSeen: 'শেষ দেখা ',
       showSeen: 'অ্যাক্টিভ অবস্থা দেখান', showSeenHelp: 'বন্ধ করলে কেউ আপনাকে অ্যাক্টিভ বা শেষ দেখা দেখবে না',
       chatTheme: 'চ্যাট থিম', wallpaper: 'ব্যাকগ্রাউন্ড ছবি', chooseWall: 'ছবি বাছুন', removeWall: 'ছবি সরান', clarity: 'ছবি কতটা স্পষ্ট', themeLocal: 'থিম ও ছবি দুজনের ফোনেই দেখা যাবে', themeChanged: ' চ্যাট থিম বদলেছেন', done: 'হয়ে গেছে', lite: 'সাধারণ মান', busy: 'উনি এখন অন্য কলে আছেন।', today: 'আজ', yesterday: 'গতকাল', cancel: 'বাতিল', ok: 'ঠিক আছে', yesDelete: 'মুছে ফেলুন', trust: 'বিশ্বাস করুন', profilePhoto: 'প্রোফাইল ছবি', choosePhoto: 'নতুন ছবি বাছুন', removePhoto: 'ছবি সরিয়ে দিন', toBottom: 'নিচে যান',
@@ -74,7 +78,11 @@
       forget: 'Delete pairing and chat', confirmForget: 'This pairing and chat will be deleted.',
       reply: 'Reply', copy: 'Copy', edit: 'Edit', delMe: 'Delete for me', delAll: 'Delete for everyone', deleted: 'This message was deleted', edited: 'edited',
       editing: 'Editing message', you: 'You', copied: 'Copied',
-      contacts: 'Saved contacts', appName: 'Kothajal', version: 'Version', madeBy: 'Made by Rakibul (Tanmoy)',
+      contacts: 'Saved contacts', pin: 'Pin', unpin: 'Unpin', mute: 'Mute', unmute: 'Unmute', archive: 'Archive', unarchive: 'Unarchive', archivedTitle: 'Archived',
+      deleteChat: 'Delete chat', confirmDelete: 'All messages of the selected chats will be deleted from your phone.', more: 'More', markRead: 'Mark as read', markUnread: 'Mark as unread', selectAll: 'Select all',
+      block: 'Block', unblock: 'Unblock', confirmBlock: 'Their messages and calls will no longer arrive.', blockedTag: 'Blocked', blockedList: 'Blocked contacts', noneBlocked: 'Nobody is blocked', youBlocked: 'You blocked this contact',
+      allChats: 'All', unreadChats: 'Unread', select: 'Select', forward: 'Forward', forwarded: 'Sending', searchChat: 'Search in chat', noResult: 'Nothing found', pinned: 'Pinned message',
+      updateTitle: 'A new update is ready', updateText: 'Download it and install over this app. Your chats stay.', updateNow: 'Update', later: 'Later', appName: 'Kothajal', version: 'Version', madeBy: 'Made by Rakibul (Tanmoy)',
       aboutText: 'Talk with or without the internet: directly with phones nearby, and over the internet with people far away. Messages, photos, voice, audio and video calls.', active: 'Active now', justNow: 'Active just now', minAgo: ' min ago', hourAgo: ' h ago', lastSeen: 'Last seen ',
       showSeen: 'Show when I am active', showSeenHelp: 'When off, nobody sees you as active or your last seen',
       chatTheme: 'Chat theme', wallpaper: 'Background picture', chooseWall: 'Choose a picture', removeWall: 'Remove picture', clarity: 'How clearly it shows', themeLocal: 'The theme and picture show on both phones', themeChanged: ' changed the chat theme', done: 'Done', lite: 'basic quality', busy: 'The other person is on another call.', today: 'Today', yesterday: 'Yesterday', cancel: 'Cancel', ok: 'OK', yesDelete: 'Delete', trust: 'Trust', profilePhoto: 'Profile photo', choosePhoto: 'Choose a new photo', removePhoto: 'Remove photo', toBottom: 'Go to bottom',
@@ -102,6 +110,10 @@
     trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', video: 'M4 6h11v12H4zM15 10l6-3v10l-6-3',
     flip: 'M4 9a8 8 0 0114-3l2 2M20 4v4h-4M20 15a8 8 0 01-14 3l-2-2M4 20v-4h4',
     smile: 'M12 3a9 9 0 100 18 9 9 0 000-18zM8.5 14a4.5 4.5 0 007 0M9 9.5h.01M15 9.5h.01',
+    pin: 'M9 4h6l-1 6 3 3v2H7v-2l3-3zM12 15v6', bellOff: 'M6 16V10a6 6 0 019-5.2M18 10v6l2 2H8M10 21h4M4 4l16 16',
+    archive: 'M4 5h16v4H4zM5 9v10h14V9M10 13h4', more: 'M12 6h.01M12 12h.01M12 18h.01', forward: 'M14 6l6 6-6 6M20 12H9a5 5 0 00-5 5v1',
+    block: 'M12 4a8 8 0 100 16 8 8 0 000-16zM6.5 6.5l11 11', search: 'M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5',
+    download: 'M12 4v11M7 11l5 5 5-5M5 20h14',
     compose: 'M12 5H5v14h14v-7M9 15l1-4 8-8 3 3-8 8z', close: 'M6 6l12 12M18 6L6 18', reply: 'M9 7l-5 5 5 5M4 12h9a7 7 0 017 7',
     copy: 'M9 9h11v11H9zM5 15H4V4h11v1', edit: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3', play: 'M8 5l11 7-11 7z', pause: 'M9 5v14M15 5v14',
     user: 'M12 4a4 4 0 100 8 4 4 0 000-8zM4 21a8 8 0 0116 0', link: 'M10 14l4-4M8 12l-3 3a3 3 0 004 4l3-3M16 12l3-3a3 3 0 00-4-4l-3 3',
@@ -247,10 +259,12 @@
 
   // Active by a direct link or on the internet.
   function isOnline(id) {
+    if (window.Manage.blocked(id)) return false;
     var s = window.Net.seen(id);
     return !!endpointOf(id) || !!(s && s.on);
   }
   function statusOf(id) {
+    if (window.Manage.blocked(id)) return t('blockedTag');
     if (endpointOf(id)) return t('online');
     var s = window.Net.seen(id);
     if (!s) return window.Net.ready() ? t('viaNet') : t('relay');
@@ -337,33 +351,6 @@
     add(card, avatar(title, online, photo), add(el('div', 'grow'), el('div', 'title', title), typeof sub === 'string' ? el('div', 'muted', sub) : sub), side);
     if (action) card.onclick = action;
     return card;
-  }
-
-  function chatList(filter) {
-    var box = el('div', 'list');
-    Object.keys(chats)
-      .filter(function (k) { return chatName(chats[k]).toLowerCase().indexOf(filter) >= 0; })
-      .sort(function (a, b) { return lastTime(chats[b]) - lastTime(chats[a]); })
-      .forEach(function (k) {
-        var c = chats[k], last = c.messages[c.messages.length - 1];
-        var side = el('div', 'side');
-        if (last) side.appendChild(el('div', 'muted', listTime(last.time)));
-        if (c.unread) side.appendChild(el('span', 'badge', c.unread));
-        var item = row(chatName(c), last ? snippet('muted', preview(last), previewKind(last)) : (endpointOf(k) ? t('online') : k), side,
-          function () { openChat(k); }, isOnline(k), c.photo);
-        if (last && last.mine && !last.call && !last.deleted) {
-          var line = item.querySelector('.grow').lastChild;
-          line.insertBefore(ticks(last), line.firstChild);
-        }
-        if (c.unread) item.className += ' unread';
-        box.appendChild(item);
-      });
-    if (!box.firstChild) box.appendChild(el('p', 'muted empty', t('empty')));
-    return box;
-  }
-  function lastTime(chat) {
-    var m = chat.messages[chat.messages.length - 1];
-    return m ? m.time : 0;
   }
 
   function newChatSheet() {
@@ -539,7 +526,7 @@
     native('share', t('shareText') + ' ' + me.id + (site ? '\n' + site : ''));
   }
 
-  var VERSION = '0.15';
+  var VERSION = '0.16';
   // the name in two colours, in the language of the app
   function appWord() {
     var en = me.lang === 'en';
@@ -555,16 +542,16 @@
   var screens = {
     home: function (page) {
       var word = add(el('div', 'wordmark'), appWord(), logo());
-      add(page, header(word, iconButton('round', 'compose', t('newChat'), newChatSheet)),
-        add(el('div', 'body'), el('h3', '', t('recent')), chatList('')));
+      add(page, window.Manage.selecting() ? window.Manage.bar() : header(word, iconButton('round', 'compose', t('newChat'), newChatSheet)),
+        add(el('div', 'body'), el('h3', '', t('recent')), window.Manage.list('', false)));
     },
     chats: function (page) {
       var search = el('input', 'search');
       search.placeholder = t('search');
-      var list = chatList('');
+      var list = window.Manage.list('', true);
       var body = el('div', 'body');
       search.oninput = function () {
-        var next = chatList(search.value.toLowerCase());
+        var next = window.Manage.list(search.value.toLowerCase(), true);
         body.replaceChild(next, list);
         list = next;
       };
@@ -573,8 +560,8 @@
       badge.appendChild(icon('compose'));
       var start = add(el('div', 'newchat'), badge, add(el('div', 'grow'), el('div', 'stitle', t('newChat')), el('div', 'muted', t('newChatHelp'))), chevron());
       start.onclick = newChatSheet;
-      add(body, search, start, list);
-      add(page, header(el('h1', '', t('chats')), iconButton('round', 'compose', t('newChat'), newChatSheet)), body);
+      add(body, search, start, window.Manage.chips(), list);
+      add(page, window.Manage.selecting() ? window.Manage.bar() : header(el('h1', '', t('chats')), iconButton('round', 'compose', t('newChat'), newChatSheet)), body);
     },
     nearby: function (page) {
       var body = el('div', 'body');
@@ -626,7 +613,8 @@
             store('showSeen', !load('showSeen', true));
             window.Net.announce();
             render();
-          })
+          }),
+          setting('block', '#64748b', t('blockedList'), String(window.Manage.blockedIds().length), chevron(), window.Manage.blockedSheet)
         ]),
         group(t('secData'), [
           window.WEB && setting('share', '#12b8a6', t('getApp'), 'Kothajal.apk', chevron(), function () { location.href = 'Kothajal.apk'; }),
@@ -684,6 +672,7 @@
                 }));
               });
             }))),
+        group(t('searchChat'), [setting('search', '#0a84ff', t('searchChat'), '', chevron(), function () { window.Manage.search(id); })]),
         group(t('chatTheme'), [setting('moon', '#e0489a', t('chatTheme'), t('themeLocal'), chevron(), function () { window.Chat.themeSheet(id); })]),
         group(t('about'), [
           info('nearby', '#0a84ff', t('status'), statusOf(id)),
@@ -693,6 +682,7 @@
           info('info', '#64748b', t('firstChat'), chat.messages.length ? dateText(chat.messages[0].time) : '—')
         ]),
         group(t('safety'), [setting('lock', '#2ebd6b', t('encrypted'), t('safetyHelp')), code]),
+        button('btn ghost wide', t(chat.blocked ? 'unblock' : 'block'), function () { window.Manage.block([id], !chat.blocked); }),
         button('btn danger wide', t('forget'), function () {
           ask(t('confirmForget'), t('yesDelete'), true).then(function (sure) {
             if (!sure || !native('forget', id)) return;
@@ -730,7 +720,7 @@
     var now = view.querySelector('.page');
     if (now && oldScroll && oldScroll.cls === 'page') now.scrollTop = oldScroll.top;
     (window.WEB ? ['home', 'chats', 'settings'] : ['home', 'chats', 'nearby', 'settings']).forEach(function (name) {
-      var b = button(tab === name ? 'on' : '', t(name), function () { tab = name; render(); });
+      var b = button(tab === name ? 'on' : '', t(name), function () { tab = name; window.Manage.reset(); render(); });
       b.insertBefore(add(el('span', 'pill'), icon(name)), b.firstChild);
       $('nav').appendChild(b);
     });
@@ -749,6 +739,8 @@
     openId = deviceId;
     profileId = null;
     chats[deviceId].unread = 0;
+    delete chats[deviceId].marked;
+    window.Manage.reset();
     saveChats();
     window.Chat.reset();
     render();
@@ -850,6 +842,7 @@
       case 'visible':
         shown = e.on;
         window.Net.announce();
+        window.Manage.visible(shown);
         if (!shown) return;
         window.Net.ask();
         if (openId && !profileId && chats[openId]) {
@@ -901,13 +894,14 @@
       case 'rtc':
         var data;
         try { data = JSON.parse(e.data); } catch (err) { return; }
+        if (data.k !== 'key' && window.Manage.blocked(e.from)) return;
         if (data.k === 'key') { window.Net.learn({ id: e.from, pub: data.pub, name: e.name }); window.Msg.flush(); }
         else if (data.k === 'typing') window.Chat.typing(e.from, data.what);
         else window.Rtc.signal(e.from, data, 0, 'near');
         return;
       case 'status': window.Msg.status(e); break;
       case 'call':
-        if (e.state === 'incoming' && window.Rtc.busy()) { native('endCall'); return; }
+        if (e.state === 'incoming' && (window.Rtc.busy() || window.Manage.blocked(e.id))) { native('endCall'); return; }
         if (window.Rtc.busy()) return;
         if ((call.state === 'idle') !== (e.state === 'idle') && window.Android) window.Android.callScreen(e.state !== 'idle');
         call = e;
@@ -935,6 +929,7 @@
     if (asking.length) { asking[asking.length - 1](false); return true; }
     if ($('sheet').className !== 'hidden') { closeSheet(); return true; }
     if (window.Chat.back()) return true;
+    if (!openId && !profileId && window.Manage.back()) return true;
     if (profileId) { profileId = null; render(); return true; }
     if (openId) { openId = null; window.Chat.reset(); render(); return true; }
     if (tab !== 'home') { tab = 'home'; render(); return true; }
@@ -942,6 +937,7 @@
   };
 
   window.App = {
+    row: row, openChat: openChat, listTime: listTime,
     ask: ask, isOnline: isOnline, statusOf: statusOf, refresh: refresh, visible: visible, dayLabel: dayLabel, ticks: ticks, jumpTo: jumpTo, me: me, t: t, el: el, add: add, button: button, icon: icon, avatar: avatar, iconButton: iconButton, byId: $, toast: toast,
     load: load, store: store, duration: duration, clockText: clockText, dateText: dateText, preview: preview, previewKind: previewKind, snippet: snippet, sheet: sheet, closeSheet: closeSheet,
     native: native, endpointOf: endpointOf, chatFor: chatFor, chatName: chatName, logCall: logCall, render: refresh, saveChats: saveChats,
@@ -956,6 +952,7 @@
     applyTheme();
     render();
     identify('ready');
+    window.Manage.syncBlocked();
     window.Net.connect();
   };
 })();
