@@ -143,6 +143,7 @@
   setInterval(function () {
     if (!App.visible()) return;
     if (++beats % 2 === 0) announce();   // every 30 s
+    if (beats % 120 === 0) window.Net.askApp();
     ask();                               // every 15 s
   }, 15000);
   document.addEventListener('visibilitychange', function () { if (window.WEB) { announce(); ask(); } });
@@ -175,6 +176,8 @@
       learn(m);
     } else if (m.t === 'stored') {
       window.Msg.stored(m.mid);
+    } else if (m.t === 'app') {
+      if (m.app) window.Manage.newest(m.app);
     } else if (m.t === 'seen') {
       presence(m.list || {});
     } else if (m.t === 'ice') {
@@ -200,6 +203,7 @@
     onServer: onServer,
     announce: announce,
     ask: ask,
+    askApp: function () { if (ready && !window.WEB) serverSend({ t: 'app' }); },
     seen: function (id) { return ready ? seen[id] : null; },
     closed: function () { if (!ready) return; ready = false; window.Msg.netReset(); App.render(); },
     send: send,

@@ -194,8 +194,37 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** The first time: everything the app will need for nearby phones and notices, in one go. */
     void askPermissions() {
+        SharedPreferences seen = getSharedPreferences("setup", MODE_PRIVATE);
+        if (Build.VERSION.SDK_INT >= 23 && !seen.getBoolean("asked", false)) {
+            seen.edit().putBoolean("asked", true).apply();
+            List<String> wanted = new ArrayList<>();
+            for (String permission : Radios.permissions()) if (!allowed(permission)) wanted.add(permission);
+            if (Build.VERSION.SDK_INT >= 33 && !allowed(Manifest.permission.POST_NOTIFICATIONS)) {
+                wanted.add(Manifest.permission.POST_NOTIFICATIONS);
+            }
+            if (!wanted.isEmpty()) {
+                requestPermissions(wanted.toArray(new String[0]), REQUEST_NOTIFY);
+                return;
+            }
+        }
         if (!requestNotifications()) askBatteryOnce();
+    }
+
+    /** Android's own page for the permanent "connection is on" notice, where it can be switched off. */
+    void noticeSettings() {
+        try {
+            if (Build.VERSION.SDK_INT >= 26) {
+                startActivity(new Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())
+                        .putExtra(Settings.EXTRA_CHANNEL_ID, Notifier.CHANNEL_ONGOING));
+            } else {
+                startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.fromParts("package", getPackageName(), null)));
+            }
+        } catch (RuntimeException ignored) {
+        }
     }
 
     void askMedia(boolean video) {

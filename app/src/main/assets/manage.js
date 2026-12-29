@@ -284,20 +284,34 @@
   }
 
   // ---- "a new version is ready" (the Android app only; the web page is always new) ----
+  var popup = null;
+  function closeNotice() {
+    if (!popup) return false;
+    popup.parentNode.removeChild(popup);
+    popup = null;
+    return true;
+  }
   function notice() {
-    if (!latest || put || window.WEB || !App.visible() || latest.build <= (window.APP_BUILD || 0)) return;
-    if (App.byId('sheet').className !== 'hidden' || App.nativeBusy()) return;
-    App.sheet(function (panel, close) {
-      put = true;   // once each time the app is opened
-      add(panel, add(el('div', 'about'), mark('download', 'huge-mark'), el('h2', '', t('updateTitle')),
-        el('p', 'muted', t('version') + ' ' + String(latest.version).slice(0, 12)), el('p', '', t('updateText')),
-        App.button('btn wide', t('updateNow'), function () {
-          close();
-          var site = String(window.MESHTALK_SERVER || window.Net.server()).replace(/\/+$/, '');
-          openLink(site + '/Kothajal.apk');
-        }),
-        App.button('btn ghost wide', t('later'), close)));
-    });
+    if (!latest || put || popup || window.WEB || !App.visible() || latest.build <= (window.APP_BUILD || 0)) return;
+    if (App.nativeBusy() || window.Rtc.busy()) return;
+    put = true;   // once each time the app is opened
+    var notes = latest.notes && latest.notes[App.me.lang === 'en' ? 'en' : 'bn'];
+    var news = el('ul', 'news');
+    (Array.isArray(notes) ? notes : []).slice(0, 8).forEach(function (line) { news.appendChild(el('li', '', String(line).slice(0, 140))); });
+    var head = add(el('div', 'uphead'), App.logo(), App.appWord());
+    var card = add(el('div', 'card box update'), head, el('h2', '', t('updateTitle')),
+      el('span', 'vchip', t('version') + ' ' + String(latest.version).slice(0, 12)),
+      news.firstChild ? el('b', 'newhead', t('whatsNew')) : null, news.firstChild ? news : null,
+      el('p', 'muted', t('updateText')),
+      App.button('btn wide', t('updateNow'), function () {
+        closeNotice();
+        var site = String(window.MESHTALK_SERVER || window.Net.server()).replace(/\/+$/, '');
+        openLink(site + '/Kothajal.apk');
+      }),
+      App.button('btn ghost wide', t('later'), closeNotice),
+      el('small', 'muted', t('madeBy')));
+    popup = add(el('div', 'overlay confirm'), card);
+    document.body.appendChild(popup);
   }
 
   function calls() {
@@ -335,6 +349,11 @@
     blockedIds: function () { return Object.keys(chats()).filter(function (k) { return chats()[k].blocked; }); },
     forward: forward, search: search, openLink: openLink, clearChats: clearChats,
     newest: function (app) { latest = app; notice(); },
-    visible: function (on) { if (on) notice(); else put = false; }
+    closeNotice: closeNotice,
+    visible: function (on) {
+      if (on) { notice(); window.Net.askApp(); return; }
+      put = false;
+      closeNotice();
+    }
   };
 })();

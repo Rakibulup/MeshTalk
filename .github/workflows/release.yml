@@ -98,6 +98,7 @@ jobs:
           cp MeshTalk.apk app/src/main/assets/MeshTalk.apk
           cp MeshTalk.apk app/src/main/assets/Kothajal.apk
           npx --yes wrangler@4 deploy --var APP_BUILD:$((100 + GITHUB_RUN_NUMBER)) \
+            --var APP_NOTES:"$(tr -d '\n' < server/notes.json)" \
             --var APP_VERSION:"$(grep -oP "versionName '\K[0-9.]+" app/build.gradle)"
           node server/check.mjs "$SERVER_URL"
           if [ -n "$FCM_SERVICE_ACCOUNT" ]; then

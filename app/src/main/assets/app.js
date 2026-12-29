@@ -31,7 +31,8 @@
       forget: 'পেয়ারিং ও চ্যাট মুছুন', confirmForget: 'এই ফোনের পেয়ারিং ও চ্যাট মুছে যাবে।',
       reply: 'রিপ্লাই', copy: 'কপি', edit: 'এডিট', delMe: 'আমার থেকে মুছুন', delAll: 'সবার থেকে মুছুন', deleted: 'মেসেজটি মুছে ফেলা হয়েছে', edited: 'এডিট করা',
       editing: 'মেসেজ এডিট করছেন', you: 'আপনি', copied: 'কপি হয়েছে',
-      contacts: 'সেভ করা কন্টাক্ট', calls: 'কল', ringing: 'রিং হচ্ছে...', swipeUp: 'উপরে টানুন', noCalls: 'এখনো কোনো কল নেই', outCall: 'আপনি কল করেছেন', inCall: 'কল এসেছিল', pin: 'পিন করুন', unpin: 'পিন সরান', mute: 'মিউট', unmute: 'আনমিউট', archive: 'আর্কাইভ', unarchive: 'আর্কাইভ থেকে ফেরান', archivedTitle: 'আর্কাইভ করা',
+      contacts: 'সেভ করা কন্টাক্ট', whatsNew: 'নতুন যা আছে', hideNotice: 'স্থায়ী নোটিফিকেশন লুকান', hideNoticeHelp: '"সংযোগ চালু আছে" লেখাটি',
+      hideNoticeSteps: 'যে পাতা খুলবে সেখানে নোটিফিকেশন দেখানোর সুইচটি বন্ধ করুন। অ্যাপ আগের মতোই চলবে, মেসেজ ও কল আসবে।', openSettings: 'সেটিংস খুলুন', calls: 'কল', ringing: 'রিং হচ্ছে...', swipeUp: 'উপরে টানুন', noCalls: 'এখনো কোনো কল নেই', outCall: 'আপনি কল করেছেন', inCall: 'কল এসেছিল', pin: 'পিন করুন', unpin: 'পিন সরান', mute: 'মিউট', unmute: 'আনমিউট', archive: 'আর্কাইভ', unarchive: 'আর্কাইভ থেকে ফেরান', archivedTitle: 'আর্কাইভ করা',
       deleteChat: 'চ্যাট মুছুন', confirmDelete: 'বাছা চ্যাটের সব মেসেজ আপনার ফোন থেকে মুছে যাবে।', more: 'আরও', markRead: 'পড়া হয়েছে ধরুন', markUnread: 'না-পড়া করে রাখুন', selectAll: 'সব বাছুন',
       block: 'ব্লক করুন', unblock: 'আনব্লক', confirmBlock: 'ব্লক করলে তার মেসেজ ও কল আর আসবে না।', blockedTag: 'ব্লক করা', blockedList: 'ব্লক করা কন্টাক্ট', noneBlocked: 'কাউকে ব্লক করা নেই', youBlocked: 'আপনি এই কন্টাক্টকে ব্লক করেছেন',
       allChats: 'সব', unreadChats: 'না-পড়া', select: 'সিলেক্ট করুন', forward: 'ফরওয়ার্ড', forwarded: 'পাঠানো হচ্ছে', searchChat: 'চ্যাটে খুঁজুন', noResult: 'কিছু পাওয়া যায়নি', pinned: 'পিন করা মেসেজ',
@@ -78,7 +79,8 @@
       forget: 'Delete pairing and chat', confirmForget: 'This pairing and chat will be deleted.',
       reply: 'Reply', copy: 'Copy', edit: 'Edit', delMe: 'Delete for me', delAll: 'Delete for everyone', deleted: 'This message was deleted', edited: 'edited',
       editing: 'Editing message', you: 'You', copied: 'Copied',
-      contacts: 'Saved contacts', calls: 'Calls', ringing: 'Ringing...', swipeUp: 'Swipe up', noCalls: 'No calls yet', outCall: 'Outgoing', inCall: 'Incoming', pin: 'Pin', unpin: 'Unpin', mute: 'Mute', unmute: 'Unmute', archive: 'Archive', unarchive: 'Unarchive', archivedTitle: 'Archived',
+      contacts: 'Saved contacts', whatsNew: 'What is new', hideNotice: 'Hide the permanent notification', hideNoticeHelp: 'The "Connection is on" notice',
+      hideNoticeSteps: 'On the page that opens, switch off showing this notification. The app keeps working: messages and calls still arrive.', openSettings: 'Open settings', calls: 'Calls', ringing: 'Ringing...', swipeUp: 'Swipe up', noCalls: 'No calls yet', outCall: 'Outgoing', inCall: 'Incoming', pin: 'Pin', unpin: 'Unpin', mute: 'Mute', unmute: 'Unmute', archive: 'Archive', unarchive: 'Unarchive', archivedTitle: 'Archived',
       deleteChat: 'Delete chat', confirmDelete: 'All messages of the selected chats will be deleted from your phone.', more: 'More', markRead: 'Mark as read', markUnread: 'Mark as unread', selectAll: 'Select all',
       block: 'Block', unblock: 'Unblock', confirmBlock: 'Their messages and calls will no longer arrive.', blockedTag: 'Blocked', blockedList: 'Blocked contacts', noneBlocked: 'Nobody is blocked', youBlocked: 'You blocked this contact',
       allChats: 'All', unreadChats: 'Unread', select: 'Select', forward: 'Forward', forwarded: 'Sending', searchChat: 'Search in chat', noResult: 'Nothing found', pinned: 'Pinned message',
@@ -526,7 +528,7 @@
     native('share', t('shareText') + ' ' + me.id + (site ? '\n' + site : ''));
   }
 
-  var VERSION = '0.17';
+  var VERSION = '0.18';
   // the name in two colours, in the language of the app
   function appWord() {
     var en = me.lang === 'en';
@@ -606,6 +608,10 @@
           !window.WEB && setting('relay', '#8e44ec', t('relayMode'), t('relayHelp'), toggle(prefs.relay), function () { prefs.relay = !prefs.relay; native('relayMode', prefs.relay); render(); }),
           !window.WEB && window.Android && window.Android.battery &&
             setting('bell', '#2ebd6b', t('background'), t('backgroundHelp'), chevron(), function () { window.Android.battery(); }),
+          !window.WEB && window.Android && window.Android.noticeSettings &&
+            setting('bellOff', '#64748b', t('hideNotice'), t('hideNoticeHelp'), chevron(), function () {
+              ask(t('hideNoticeSteps'), t('openSettings')).then(function (yes) { if (yes) window.Android.noticeSettings(); });
+            }),
           setting('globe', '#12b8a6', t('internet'), window.Net.ready() ? t('netOn') : t('netOff'), chevron(), internetSheet)
         ]),
         group(t('secLook'), [
@@ -963,6 +969,7 @@
 
   window.handleBack = function () {
     if (call.state !== 'idle' || window.Rtc.busy()) return true;   // leave a call with its red button
+    if (window.Manage.closeNotice()) return true;
     if (asking.length) { asking[asking.length - 1](false); return true; }
     if ($('sheet').className !== 'hidden') { closeSheet(); return true; }
     if (window.Chat.back()) return true;
@@ -974,7 +981,7 @@
   };
 
   window.App = {
-    row: row, swiper: swiper, openChat: openChat, listTime: listTime,
+    row: row, logo: logo, appWord: appWord, swiper: swiper, openChat: openChat, listTime: listTime,
     ask: ask, isOnline: isOnline, statusOf: statusOf, refresh: refresh, visible: visible, dayLabel: dayLabel, ticks: ticks, jumpTo: jumpTo, me: me, t: t, el: el, add: add, button: button, icon: icon, avatar: avatar, iconButton: iconButton, byId: $, toast: toast,
     load: load, store: store, duration: duration, clockText: clockText, dateText: dateText, preview: preview, previewKind: previewKind, snippet: snippet, sheet: sheet, closeSheet: closeSheet,
     native: native, endpointOf: endpointOf, chatFor: chatFor, chatName: chatName, logCall: logCall, render: refresh, saveChats: saveChats,

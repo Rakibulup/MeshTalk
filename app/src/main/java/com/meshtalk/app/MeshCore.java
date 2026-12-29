@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 
 import com.google.android.gms.nearby.connection.Payload;
 
@@ -73,6 +74,8 @@ class MeshCore implements NearbyManager.Listener, NetClient.Listener {
 
     private Ui ui;
     private boolean visible;
+    private long askedAt = -60_000L;   // when the user last asked for a search
+    private long quietUntil;           // no automatic searching before this
     private boolean ringing;   // the other phone says it is ringing
 
     private String callState = "idle"; // idle, outgoing, incoming, active
@@ -200,6 +203,8 @@ class MeshCore implements NearbyManager.Listener, NetClient.Listener {
 
     /** The user pressed "find devices". */
     void start() {
+        askedAt = SystemClock.elapsedRealtime();
+        quietUntil = 0;
         prefs.edit().putBoolean("paused", false).apply();
         MeshService.start(context, false);
         nearby.advertise(advertisedName());
@@ -232,6 +237,7 @@ class MeshCore implements NearbyManager.Listener, NetClient.Listener {
         nearby.endSearch(); // a fresh search reports phones again
         nearby.discover(30_000);
         if (quiet) return;
+        askedAt = SystemClock.elapsedRealtime();
         wantedId = deviceId;
         wantedVideo = video;
         handler.removeCallbacks(giveUp);
@@ -256,6 +262,7 @@ class MeshCore implements NearbyManager.Listener, NetClient.Listener {
     void reconnect(long millis) {
         if (prefs.getBoolean("paused", false) || !prefs.getBoolean("auto", false) && !relayOn()) return;
         if ((!hasPairs() && !relayOn()) || !Radios.ready(context)) return;
+        if (SystemClock.elapsedRealtime() < quietUntil) return;
         MeshService.start(context, false);
         nearby.advertise(advertisedName());
         if (missingPair() || (relayOn() && relayCount() < MAX_RELAYS)) {
@@ -736,6 +743,16 @@ class MeshCore implements NearbyManager.Listener, NetClient.Listener {
 
     @Override
     public void onError(String code, String detail) {
+        if (code.equals("start_failed")) {
+            boolean refused = detail != null && detail.contains("MISSING_PERMISSION");
+            // do not try again on our own for a while
+            if (refused) quietUntil = SystemClock.elapsedRealtime() + 10 * 60_000L;
+            // say so only to someone who has just asked for a search
+            if (SystemClock.elapsedRealtime() - askedAt > 20_000L) return;
+            askedAt = 0;
+            if (refused) code = "permission";
+            detail = null;
+        }
         JSONObject event = json("error");
         put(event, "code", code);
         put(event, "detail", detail);

@@ -281,6 +281,13 @@ final class Page implements MeshCore.Ui {
         }
 
         @JavascriptInterface
+        public void noticeSettings() {
+            main(() -> {
+                if (screen != null) screen.noticeSettings();
+            });
+        }
+
+        @JavascriptInterface
         public void blocked(String ids) {
             main(() -> core.setBlocked(ids));
         }

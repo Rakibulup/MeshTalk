@@ -29,7 +29,7 @@ class Notifier {
     static final String EXTRA_CHAT = "chat";
     static final String KEY_REPLY = "reply";
 
-    private static final String CHANNEL_ONGOING = "ongoing";
+    static final String CHANNEL_ONGOING = "ongoing";
     private static final String CHANNEL_MESSAGES = "messages";
     private static final String CHANNEL_CALLS = "calls";
     private static final int TEAL = 0xFF12B8A6;

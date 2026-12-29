@@ -93,6 +93,8 @@ export class Hub extends DurableObject {
       }
     } else if (m.t === 'ice') {
       this.reply(ws, { t: 'ice', ice: await this.iceServers() });
+    } else if (m.t === 'app') {
+      this.reply(ws, { t: 'app', app: this.newest() });
     } else if (m.t === 'presence') {
       if (Array.isArray(m.block)) await this.ctx.storage.put('block:' + me, m.block.filter(id => ID.test(id)).slice(0, 200));
       await this.presence(ws, me, !!m.on, !!m.hide);
@@ -101,6 +103,13 @@ export class Hub extends DurableObject {
       for (const id of m.ids.slice(0, 100)) if (typeof id === 'string' && ID.test(id)) list[id] = await this.lastSeen(id, me);
       this.reply(ws, { t: 'seen', list });
     }
+  }
+
+  newest() {
+    if (!this.env.APP_BUILD) return undefined;
+    let notes;
+    try { notes = JSON.parse(this.env.APP_NOTES); } catch (e) { notes = undefined; }
+    return { build: Number(this.env.APP_BUILD), version: this.env.APP_VERSION || '', notes };
   }
 
   // ---- "active now" and "last seen". Kept beside the sockets, not in the database. ----
@@ -156,8 +165,7 @@ export class Hub extends DurableObject {
 
     for (const other of this.socketsOf(m.id)) if (other !== ws) other.close(4000, 'replaced');
     ws.serializeAttachment({ id: m.id, name });
-    const app = this.env.APP_BUILD ? { build: Number(this.env.APP_BUILD), version: this.env.APP_VERSION || '' } : undefined;
-    this.reply(ws, { t: 'ready', ice: await this.iceServers(), vapid: (await this.vapid()).pub, app });
+    this.reply(ws, { t: 'ready', ice: await this.iceServers(), vapid: (await this.vapid()).pub, app: this.newest() });
 
     const now = Date.now();
     await this.query("DELETE FROM mail WHERE dst = ? AND (at < ? OR (kind IN ('offer', 'sig') AND at < ?))",
